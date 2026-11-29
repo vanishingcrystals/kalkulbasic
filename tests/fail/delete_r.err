@@ -1,0 +1,1 @@
+R handles are released with Close(), not DELETE

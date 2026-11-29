@@ -1,0 +1,6 @@
+SUB FailL()
+    LEAVE KErrNotFound
+END SUB
+PRINT "before"
+FailL()
+PRINT "not reached"

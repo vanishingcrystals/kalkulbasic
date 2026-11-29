@@ -1,0 +1,6 @@
+' INTEGER arithmetic is checked; BITS(n) wraps instead
+DIM b AS BITS(8) = 255
+b + 1 => b
+PRINT "bits wrap to "; b
+DIM x AS INTEGER = KMaxInteger
+x = x + 1

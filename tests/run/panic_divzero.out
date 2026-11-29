@@ -1,0 +1,5 @@
+inf
+
+Panic KB-ARITH 2: division by zero
+  at tests/run/panic_divzero.kb line 3
+exit 3

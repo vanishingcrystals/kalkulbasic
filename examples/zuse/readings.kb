@@ -1,0 +1,56 @@
+' readings.kb - the quantifiers
+
+DIM readings AS 10 × INTEGER
+FOR k = 0 TO 9
+    readings(k) = (k * 37 + 11) MOD 23
+NEXT
+PRINT "readings:";
+FOR k = 0 TO 9
+    PRINT " "; readings(k);
+NEXT
+PRINT
+
+PRINT "all below 23?    "; ALL(r IN readings : r < 23)
+PRINT "any zero?        "; ∃(r ∈ readings : r = 0)
+PRINT "even ones        "; COUNT(r IN readings : r MOD 2 = 0)
+PRINT "the one over 21  "; THE(r IN readings : r > 21)
+PRINT "7 among them?    "; 7 IN readings
+
+DIM odd() AS INTEGER
+odd = HAT(r IN readings : r MOD 2 = 1)
+PRINT "odd ("; N(odd); "):";
+FOR k = 0 TO UBOUND(odd)
+    PRINT " "; odd(k);
+NEXT
+PRINT
+
+PRINT "over 10:";
+W
+    µ(r IN readings : r > 10) => Z0
+    PRINT " "; Z0;
+END W
+PRINT
+PRINT "backwards:";
+W
+    UM(r IN readings : r > 10) => Z1
+    PRINT " "; Z1;
+END W
+PRINT
+
+PLAN Sorted(V0 AS 10 × INTEGER) => R0 AS BOOLEAN
+    TRUE => R0
+    W1(N(V0) - 1)
+        V0(i) > V0(i + 1) -> FALSE => R0
+    END W
+END PLAN
+PRINT "sorted?          "; Sorted(readings)
+
+DIM words(4) AS STRING
+words(0) = "Plan" : words(1) = "Kalkül" : words(2) = "Plan" : words(3) = "Zuse" : words(4) = "Z3"
+DIM uniq() AS STRING
+uniq = HAT(w IN words : LEN(w) > 2)
+PRINT "distinct words:";
+FOR k = 0 TO UBOUND(uniq)
+    PRINT " "; uniq(k);
+NEXT
+PRINT

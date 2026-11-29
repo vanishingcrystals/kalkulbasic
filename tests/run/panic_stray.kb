@@ -1,0 +1,13 @@
+' a request completes for an object that never called SetActive()
+TYPE CT EXTENDS CActive
+    SUB Go()
+        After(1)
+    END SUB
+    SUB RunL()
+    END SUB
+    SUB DoCancel()
+    END SUB
+END TYPE
+DIM t AS CT = NEWL CT()
+t.Go()
+SCHEDULER START

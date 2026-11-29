@@ -1,0 +1,6 @@
+SUB S()
+END SUB
+PLAN P(V0 AS INTEGER) => R0 AS INTEGER
+    S()
+    V0 => R0
+END PLAN

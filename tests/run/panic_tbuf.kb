@@ -1,0 +1,2 @@
+DIM name AS TBUF(5)
+name = "Konrad"

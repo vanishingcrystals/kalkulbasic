@@ -1,0 +1,46 @@
+kalkulBASIC release notes
+=========================
+
+Version 0.1.1
+
+Compiler
+- -modules: one C file per source file, objects kept between builds, only
+  changed files recompiled; kbc says how many were compiled and how many
+  were up to date
+- #line directives in the generated C, so gdb steps through the .kb source
+  (-g); TinyCC gets -gdwarf, which gdb on Windows can read
+- KB_REPORT: when set, a panic or an uncaught leave is also written to that
+  file as "file(line) panic: message", for editors that run the program in
+  its own console window
+- -keywords writes a shorter header line
+
+Examples
+- new folder examples/objects: cleanup, metronome, notes
+
+Version 0.1.0
+
+First release.
+
+Language
+- statements: DIM, DIM SHARED, CONST, IF/ELSEIF, SELECT CASE,
+  FOR/NEXT, WHILE/WEND, DO/LOOP, SUB, FUNCTION, TYPE with methods, BYREF
+- other spellings accepted: REPEAT/UNTIL, ENDIF, ENDWHILE, ENDFUNCTION,
+  type suffixes $ # %
+- Plankalkul: PLAN with V/Z/R values, => assignment, guarded statements (->),
+  W and W0 to W5 loops, FIN n, ALL ANY COUNT THE HAT HATHAT MU UM, N(),
+  BIT/BITS(n)/S0/S1.n, &Z literals, ZUSE blocks, [:spec] annotations
+- errors and objects: LEAVE, LEAVEIFERROR, TRAP, TRAPD, PUSHL, POP, POPANDDESTROY,
+  NEWL, NEWLC, DELETE, T/C/R/M types, TBUF(n), _LIT, PANIC, ASSERT,
+  HEAP MARK/MARKEND, CActive with RunL/DoCancel/RunError, SCHEDULER START/STOP
+- naming rules checked by the compiler (T C R M K E i, the L and LC suffixes)
+- Unicode spellings for => -> * <> <= >= NOT AND OR IN ALL ANY MU
+
+Commands
+- strings, numbers, console with SYNC frame buffer, files, memblocks
+  (including bit access), see docs/COMMANDS.md
+
+Compiler
+- kbc generates C99 and builds with gcc, clang, MinGW-w64 or TinyCC
+- the runtime is embedded in kbc
+- -run, -check, -emit-c, -target, -zeilen, -keywords
+- diagnostics in the form file.kb(12) error: message

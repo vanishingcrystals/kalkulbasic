@@ -1,0 +1,5 @@
+1
+
+Panic KB-PLAN 1: result R0 of plan P was never assigned
+  at tests/run/panic_plan_result.kb line 2
+exit 3

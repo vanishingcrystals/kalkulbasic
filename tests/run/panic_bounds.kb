@@ -1,0 +1,3 @@
+' an index outside the array is a panic, not a leave
+DIM a(3) AS INTEGER
+a(4) = 1

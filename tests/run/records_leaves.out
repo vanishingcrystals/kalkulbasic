@@ -1,0 +1,12 @@
+3 10 25 origin+ 3 origin+
+construct alpha
+11
+trapped -10 = KErrUnderflow
+destroy alpha
+construct beta
+destroy beta
+after leave: KErrNotFound
+
+Panic KB-DESC 1: max length (4) exceeded (7)
+  at tests/run/records_leaves.kb line 65
+exit 3

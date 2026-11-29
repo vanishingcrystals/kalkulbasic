@@ -1,0 +1,4 @@
+SUB Bad()
+    PUSHL FILE 3
+END SUB
+Bad()

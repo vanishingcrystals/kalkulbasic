@@ -1,0 +1,77 @@
+' cleanup.kb - leaves, TRAP and the cleanup stack
+
+TYPE CBuffer EXTENDS CBase
+    iName AS TBUF(12)
+    iData(7) AS INTEGER
+    iUsed AS INTEGER
+
+    SUB ConstructL(aName AS STRING)
+        LEN(aName) = 0 -> LEAVE KErrArgument
+        iName = aName
+        PRINT "  ["; iName; " constructed]"
+    END SUB
+
+    SUB AppendL(aValue AS INTEGER)
+        iUsed > UBOUND(iData) -> LEAVE KErrOverflow
+        iData(iUsed) = aValue
+        iUsed += 1
+    END SUB
+
+    FUNCTION Sum() AS INTEGER
+        DIM s AS INTEGER
+        FOR k = 0 TO iUsed - 1
+            s += iData(k)
+        NEXT
+        RETURN s
+    END FUNCTION
+
+    DESTRUCTOR
+        PRINT "  ["; iName; " destroyed]"
+    END DESTRUCTOR
+END TYPE
+
+' returns the buffer still on the cleanup stack
+FUNCTION NewFilledLC(aName AS STRING, aCount AS INTEGER) AS CBuffer
+    DIM b AS CBuffer = NEWLC CBuffer(aName)
+    FOR k = 1 TO aCount
+        b.AppendL(k * k)
+    NEXT
+    RETURN b
+END FUNCTION
+
+SUB ReportL(aName AS STRING, aCount AS INTEGER)
+    DIM b AS CBuffer = NewFilledLC(aName, aCount)
+    PRINT "  "; aName; ": sum of squares = "; b.Sum()
+    POPANDDESTROY
+END SUB
+
+HEAP MARK
+PRINT "small:"
+ReportL("small", 4)
+
+PRINT "large:"
+TRAPD err
+    ReportL("large", 20)               ' AppendL leaves on the ninth value
+END TRAP
+PRINT "  trapped "; ERRTEXT(err); " ("; err; ")"
+
+PRINT "no name:"
+TRAP err
+    ReportL("", 1)                     ' ConstructL leaves
+END TRAP
+PRINT "  trapped "; ERRTEXT(err)
+
+HEAP MARKEND                           ' nothing left behind
+PRINT "heap balanced"
+
+FUNCTION Lookup(aKey AS STRING) AS INTEGER
+    IF aKey = "zuse" THEN RETURN 1941
+    RETURN KErrNotFound
+END FUNCTION
+TRAP err
+    LEAVEIFERROR Lookup("zuse")
+    PRINT "found zuse"
+    LEAVEIFERROR Lookup("babbage")
+    PRINT "not reached"
+END TRAP
+PRINT "LEAVEIFERROR gave "; ERRTEXT(err)

@@ -1,0 +1,9 @@
+  1: 1936  Z1, mechanical, binary floating point
+  2: 1941  Z3, the first working programmable computer
+  3: 1945  Plankalkül written down
+  4: 2000  first Plankalkül compiler, FU Berlin
+4 lines
+first pass: KErrNone
+second write: KErrAlreadyExists, file 1 open: false
+missing file: KErrNotFound
+exit 0

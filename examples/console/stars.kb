@@ -1,0 +1,51 @@
+' stars.kb - a starfield with SYNC ON; any key quits (or wait 5 seconds)
+
+TYPE TStar
+    x AS REAL
+    y AS REAL
+    z AS REAL
+END TYPE
+
+CONST KStars = 120
+DIM stars(KStars - 1) AS TStar
+DIM w AS INTEGER = SCREEN WIDTH()
+DIM h AS INTEGER = SCREEN HEIGHT() - 1
+
+SUB Respawn(BYREF aStar AS TStar)
+    aStar.x = RND() * 2 - 1
+    aStar.y = RND() * 2 - 1
+    aStar.z = 0.2 + RND() * 0.8
+END SUB
+
+RANDOMIZE TIMER()
+FOR k = 0 TO KStars - 1
+    Respawn(stars(k))
+NEXT
+
+SYNC ON
+SYNC RATE 30
+HIDE CURSOR
+DIM started AS INTEGER = TIMER()
+DO
+    CLS
+    FOR k = 0 TO KStars - 1
+        stars(k).z -= 0.02
+        IF stars(k).z <= 0.02 THEN Respawn(stars(k))
+        DIM sx AS INTEGER = CINT(w / 2 + stars(k).x / stars(k).z * w / 4)
+        DIM sy AS INTEGER = CINT(h / 2 + stars(k).y / stars(k).z * h / 4)
+        IF sx >= 0 AND sx < w AND sy >= 0 AND sy < h THEN
+            DIM shade AS INTEGER = CINT(255 * (1 - stars(k).z))
+            INK RGB(shade, shade, MIN(255, shade + 60)), -1
+            TEXT sx, sy, IIF(stars(k).z < 0.3, "*", ".")
+        ELSE
+            Respawn(stars(k))
+        END IF
+    NEXT
+    INK RGB(255, 200, 80), -1
+    TEXT 1, h, "kalkülBASIC - press a key"
+    SYNC
+LOOP UNTIL LEN(INKEY()) > 0 OR TIMER() - started > 5000
+SYNC OFF
+SHOW CURSOR
+INK -1, -1
+CLS

@@ -1,0 +1,4 @@
+
+Panic MYAPP 12
+  at tests/run/panic_user.kb line 2
+exit 3

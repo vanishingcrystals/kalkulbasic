@@ -1,0 +1,4 @@
+
+Panic KB-CBASE 3: CX object used after DELETE
+  at tests/run/panic_after_delete.kb line 6
+exit 3

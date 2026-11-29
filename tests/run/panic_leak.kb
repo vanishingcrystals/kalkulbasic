@@ -1,0 +1,6 @@
+' a C object that is never deleted is reported when the program ends
+TYPE CX
+    iV AS INTEGER
+END TYPE
+DIM o AS CX = NEWL CX()
+PRINT "leaking one object"

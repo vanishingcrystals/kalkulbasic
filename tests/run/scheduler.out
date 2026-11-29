@@ -1,0 +1,11 @@
+high step, 3 left, status 0
+high step, 2 left, status 0
+high step, 1 left, status 0
+low step, 3 left, status 0
+low step, 2 left, status 0
+low RunError KErrTimedOut
+low step, 1 left, status 0
+sleeper: DoCancel
+sleeper active after cancel: false
+stopped
+exit 0

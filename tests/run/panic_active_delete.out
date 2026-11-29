@@ -1,0 +1,4 @@
+
+Panic KB-SCHED 4: CT deleted while active (call Cancel() in its destructor)
+  at tests/run/panic_active_delete.kb line 13
+exit 3

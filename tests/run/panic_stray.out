@@ -1,0 +1,4 @@
+
+Panic KB-SCHED 1: stray signal: CT completed a request but never called SetActive()
+  at tests/run/panic_stray.kb line 13
+exit 3

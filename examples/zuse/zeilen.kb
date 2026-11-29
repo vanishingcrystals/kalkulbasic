@@ -1,0 +1,38 @@
+' zeilen.kb - plans in Zuse's two-dimensional layout
+'   kbc -zeilen examples/zuse/zeilen.kb   prints the linear form
+
+PLAN Max8(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    ZUSE
+       | V => R
+     V | 0    0
+     S | 1.8  1.8
+       | R < V -> V => R
+     V | 0   1    1    0
+     S | 1.8 1.8  1.8  1.8
+    END ZUSE
+END PLAN
+
+PLAN Total(V0 AS 5 × INTEGER) => R0 AS INTEGER
+    0 => R0
+    W1(N(V0))
+        ZUSE
+           | R + V => R
+         V | 0   0    0
+         K |     i
+        END ZUSE
+    END W
+END PLAN
+
+' the same Max in the linear notation of Rojas et al.
+PLAN Max8Linear(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    V0[:8.0] => R0[:8.0]
+    R0[:8.0] < V1[:8.0] -> V1[:8.0] => R0[:8.0]
+END PLAN
+
+PRINT "Max8(17, 200)      "; Max8(17, 200)
+PRINT "Max8Linear(90, 3)  "; Max8Linear(90, 3)
+PRINT "Max8(300, 1)       "; Max8(300, 1); "   (300 is 44 in 8 bits)"
+
+DIM v AS 5 × INTEGER
+v(0) = 3 : v(1) = 1 : v(2) = 4 : v(3) = 1 : v(4) = 5
+PRINT "Total              "; Total(v)

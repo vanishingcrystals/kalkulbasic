@@ -1,0 +1,5 @@
+before
+
+Leave KErrNotFound (-1) was not trapped
+  at tests/run/leave_uncaught.kb line 2
+exit 2

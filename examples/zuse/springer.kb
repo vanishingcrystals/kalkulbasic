@@ -1,0 +1,64 @@
+' springer.kb - knight moves after Zuse's chess notes (1941-42)
+'
+' Zuse's condition for a knight (Springer) move, ZIA-0367 p.10, as
+' transcribed in Zaneham's zuse-chess-1942:
+'     Δx = ±1 ∧ Δy = ±2  ∨  Δx = ±2 ∧ Δy = ±1
+' The square numbering and piece codes are mine, not Zuse's.
+
+CONST KKnight = &ZL0L
+
+' squares 0..63, file = sq MOD 8, rank = sq \ 8
+PLAN Spr(V0 von AS INTEGER, V1 nach AS INTEGER) => R0 AS BOOLEAN
+    ABS(nach MOD 8 - von MOD 8) => Z0
+    ABS(nach \ 8 - von \ 8) => Z1
+    (Z0 = 1 ∧ Z1 = 2) ∨ (Z0 = 2 ∧ Z1 = 1) => R0
+END PLAN
+
+FUNCTION SquareName(aSq AS INTEGER) AS STRING
+    RETURN CHR(ASC("a") + aSq MOD 8) & STR(aSq \ 8 + 1)
+END FUNCTION
+
+DIM squares AS 64 × INTEGER
+FOR s = 0 TO 63
+    squares(s) = s
+NEXT
+
+DIM board AS 8 × 8 × BITS(4)
+DIM from AS INTEGER = 6                    ' g1
+board(from \ 8, from MOD 8) = KKnight
+
+DIM targets() AS INTEGER
+targets = HAT(t IN squares : Spr(from, t))
+PRINT "knight on "; SquareName(from); " reaches "; N(targets); " squares:";
+FOR k = 0 TO UBOUND(targets)
+    PRINT " "; SquareName(targets(k));
+NEXT
+PRINT
+
+FOR r = 7 TO 0 STEP -1
+    PRINT r + 1; " ";
+    FOR c = 0 TO 7
+        DIM sq AS INTEGER = r * 8 + c
+        IF board(r, c) = KKnight THEN
+            PRINT " S";
+        ELSEIF sq IN targets THEN
+            PRINT " *";
+        ELSE
+            PRINT " .";
+        END IF
+    NEXT
+    PRINT
+NEXT
+PRINT "   a b c d e f g h"
+PRINT
+
+PRINT "moves from each square"
+FOR r = 7 TO 0 STEP -1
+    PRINT r + 1; " ";
+    FOR c = 0 TO 7
+        DIM here AS INTEGER = r * 8 + c
+        PRINT " "; COUNT(t IN squares : Spr(here, t));
+    NEXT
+    PRINT
+NEXT
+PRINT "   a b c d e f g h"

@@ -1,0 +1,57 @@
+' plans.kb - a few of Zuse's plans
+
+' the first example in Zuse's manuscript: the larger of two values
+PLAN Max(V0 a AS INTEGER, V1 b AS INTEGER) => R0 AS INTEGER
+    a => R0
+    R0 < b -> b => R0
+END PLAN
+
+PLAN MinMax(V0 AS INTEGER, V1 AS INTEGER) => (R0 lo AS INTEGER, R1 hi AS INTEGER)
+    V0 => lo
+    V1 => hi
+    V0 > V1 -> V1 => lo
+    V0 > V1 -> V0 => hi
+END PLAN
+
+' W keeps going while any guard fires
+PLAN Gcd(V0 AS INTEGER, V1 AS INTEGER) => R0 AS INTEGER
+    V0 => Z0
+    V1 => Z1
+    W
+        Z0 > Z1 -> Z0 - Z1 => Z0
+        Z1 > Z0 -> Z1 - Z0 => Z1
+    END W
+    Z0 => R0
+END PLAN
+
+PLAN Factorial(V0 n AS INTEGER) => R0 AS INTEGER
+    1 => R0
+    W1(n) => k
+        R0 * (k + 1) => R0
+    END W
+END PLAN
+
+PLAN Max3(V0 AS INTEGER, V1 AS INTEGER, V2 AS INTEGER) => R0 AS INTEGER
+    Max(Max(V0, V1), V2) => R0
+END PLAN
+
+PRINT "Max(3, 9)        "; Max(3, 9)
+PRINT "Max3(4, 11, 7)   "; Max3(4, 11, 7)
+
+DIM lo AS INTEGER, hi AS INTEGER
+MinMax(42, 17) => (lo, hi)
+PRINT "MinMax(42, 17)   "; lo; " "; hi
+PRINT "MinMax(8, 3).1   "; MinMax(8, 3).1
+PRINT "Gcd(1071, 462)   "; Gcd(1071, 462)
+PRINT "Factorial(10)    "; Factorial(10)
+
+PRINT "W2(4):";
+W2(4)
+    PRINT " "; i;
+END W
+PRINT
+PRINT "W5(3, -2):";
+W5(3, -2) => pos
+    PRINT " "; pos;
+END W
+PRINT

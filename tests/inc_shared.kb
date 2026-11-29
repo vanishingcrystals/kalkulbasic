@@ -1,0 +1,4 @@
+_LIT KGreeting = "included"
+FUNCTION Twice(aX AS INTEGER) AS INTEGER
+    RETURN aX * 2
+END FUNCTION

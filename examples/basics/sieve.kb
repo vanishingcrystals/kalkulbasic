@@ -1,0 +1,18 @@
+' sieve.kb - Eratosthenes, mostly to see how fast the generated code is
+' (bounds and overflow checks stay on; try kbc -nolines as well)
+
+CONST KLimit = 10000000
+DIM composite(KLimit) AS BIT
+DIM primes AS INTEGER
+DIM t0 AS INTEGER = TIMER()
+
+FOR p = 2 TO KLimit
+    IF composite(p) = 0 THEN
+        primes += 1
+        FOR m = p * p TO KLimit STEP p
+            composite(m) = 1
+        NEXT
+    END IF
+NEXT
+
+PRINT primes; " primes up to "; KLimit; " in "; TIMER() - t0; " ms"

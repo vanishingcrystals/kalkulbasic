@@ -1,0 +1,46 @@
+' plans, guards, W loops
+PLAN Max(V0 a AS INTEGER, V1 b AS INTEGER) => R0 AS INTEGER
+    a => R0
+    R0 < b -> b => R0
+END PLAN
+
+PLAN MinMax(V0 AS INTEGER, V1 AS INTEGER) => (R0 lo AS INTEGER, R1 hi AS INTEGER)
+    V0 => lo : V1 => hi
+    V0 > V1 -> V1 => lo
+    V0 > V1 -> V0 => hi
+END PLAN
+
+PLAN Gcd(V0 AS INTEGER, V1 AS INTEGER) => R0 AS INTEGER
+    V0 => Z0
+    V1 => Z1
+    W
+        Z0 > Z1 -> Z0 - Z1 => Z0
+        Z1 > Z0 -> Z1 - Z0 => Z1
+    END W
+    Z0 => R0
+END PLAN
+
+PLAN Fact(V0 n AS INTEGER) => R0 AS INTEGER
+    1 => R0
+    W1(n) => k
+        R0 * (k + 1) => R0
+    END W
+END PLAN
+
+PRINT Max(3, 9), Max(10, 2)
+DIM lo AS INTEGER, hi AS INTEGER
+MinMax(8, 3) => (lo, hi)
+PRINT lo; " "; hi
+PRINT "gcd "; Gcd(48, 18)
+PRINT "5! = "; Fact(5)
+PRINT MinMax(4, 1).1
+W2(3)
+    PRINT i;
+END W
+PRINT
+W5(5, 1) => j
+    PRINT j;
+END W
+PRINT
+W3(2, 4) : PRINT i; : END W
+PRINT

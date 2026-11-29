@@ -1,0 +1,126 @@
+#INCLUDE ONCE "../inc_shared.kb"
+#INCLUDE ONCE "../inc_shared.kb"
+#IFDEF __KB_LINUX__
+PRINT KGreeting; " on linux "; Twice(21)
+#ELSE
+PRINT "elsewhere"
+#ENDIF
+TYPE MShape
+    DECLARE FUNCTION Area() AS REAL
+    DECLARE FUNCTION Name() AS STRING
+END TYPE
+TYPE CShape EXTENDS CBase IMPLEMENTS MShape
+    iTag AS STRING
+    FUNCTION Area() AS REAL
+        RETURN 0
+    END FUNCTION
+    FUNCTION Name() AS STRING
+        RETURN "shape " & iTag
+    END FUNCTION
+END TYPE
+TYPE CRect EXTENDS CShape
+    iW AS REAL
+    iH AS REAL
+    SUB ConstructL(aW AS REAL, aH AS REAL)
+        iW = aW : iH = aH : iTag = "rect"
+    END SUB
+    FUNCTION Area() AS REAL
+        RETURN iW * iH
+    END FUNCTION
+    FUNCTION Name() AS STRING
+        RETURN BASE.Name() & " (" & iW & "x" & iH & ")"
+    END FUNCTION
+END TYPE
+TYPE RLog
+    iLines AS INTEGER
+    SUB Write(aText AS STRING)
+        iLines += 1
+        PRINT "log "; iLines; ": "; aText
+    END SUB
+    SUB Close()
+        PRINT "log closed after "; iLines; " line(s)"
+    END SUB
+END TYPE
+FUNCTION MakeRectLC(aW AS REAL, aH AS REAL) AS CRect
+    RETURN NEWLC CRect(aW, aH)
+END FUNCTION
+SUB Show(aShape AS MShape)
+    PRINT aShape.Name(); " area "; aShape.Area()
+END SUB
+DIM r AS CRect = MakeRectLC(2, 3.5)
+Show(r)
+POPANDDESTROY
+DIM log AS RLog
+log.Write("hello")
+TRAPD e
+    PUSHL log
+    log.Write("about to leave")
+    LEAVE KErrCancel
+END TRAP
+PRINT ERRTEXT(e)
+
+FUNCTION Fib(aN AS INTEGER) AS INTEGER
+    IF aN < 2 THEN RETURN aN
+    RETURN Fib(aN - 1) + Fib(aN - 2)
+END FUNCTION
+PRINT "fib(20) = "; Fib(20)
+SUB Swap(BYREF aA AS INTEGER, BYREF aB AS INTEGER)
+    DIM t AS INTEGER = aA
+    aA = aB : aB = t
+END SUB
+DIM p AS INTEGER = 1, q AS INTEGER = 2
+Swap(p, q)
+PRINT p; q
+DIM d() AS STRING
+REDIM d(1)
+d(0) = "a" : d(1) = "b"
+REDIM PRESERVE d(3)
+d(3) = "d"
+PRINT N(d); d(0); d(1); "["; d(2); "]"; d(3)
+DIM e2() AS STRING
+e2 = d
+e2(0) = "changed"
+PRINT d(0); " "; e2(0)
+DIM k AS INTEGER
+DO WHILE k < 3
+    k += 1
+LOOP
+DO
+    k += 1
+LOOP UNTIL k >= 6
+REPEAT
+    k += 1
+UNTIL k = 8
+WHILE k < 10 : k += 1 : WEND
+PRINT "k = "; k
+FOR a = 1 TO 3
+    FOR b = 1 TO 3
+        IF b = 2 THEN CONTINUE FOR
+        IF a = 3 THEN FIN 2
+        PRINT a; b; " ";
+    NEXT
+NEXT
+PRINT
+FUNCTION Find(aX AS INTEGER) AS INTEGER
+    TRAPD err
+        aX < 0 -> LEAVE KErrArgument
+        IF aX = 0 THEN RETURN 100
+    END TRAP
+    RETURN err
+END FUNCTION
+PRINT Find(0); " "; Find(-1); " "; Find(5)
+PRINT 1, 2, "three"
+DIM pts(2) AS TPt
+pts(1).iX = 7
+DIM copy() AS TPt
+copy = pts
+copy(1).iX = 9
+PRINT pts(1).iX; " "; copy(1).iX; " "; pts(1).Show()
+TYPE TPt
+    iX AS INTEGER
+    FUNCTION Show() AS STRING
+        RETURN "<" & iX & ">"
+    END FUNCTION
+END TYPE
+DIM ok AS BOOLEAN = N(d) > 0 ANDALSO ANY(s IN d : s = "d")
+PRINT ok

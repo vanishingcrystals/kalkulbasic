@@ -1,0 +1,4 @@
+
+Panic KB-DESC 1: max length (5) exceeded (6)
+  at tests/run/panic_tbuf.kb line 2
+exit 3

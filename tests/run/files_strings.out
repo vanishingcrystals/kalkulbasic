@@ -1,0 +1,15 @@
+1: first (5/5)
+2: zweite Zeile (12/12)
+3: ü and ⇒ (10/7)
+stopped with KErrEof, file 2 open: false
+second save: KErrAlreadyExists
+exists: false
+255 12345678 21 16
+one
+two..five
+big
+[Plankalkül] [PLAN] 7 Plan A3.5true
+5 255 -3 -2 3 3 1 1024 3.5
+yes 1.5 9 7 -1 4
+linux true
+exit 0

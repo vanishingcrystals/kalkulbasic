@@ -1,0 +1,4 @@
+DIM a(2) AS INTEGER
+a(0) = 4 : a(1) = 5 : a(2) = 6
+PRINT THE(v IN a : v = 5)
+PRINT THE(v IN a : v = 9)

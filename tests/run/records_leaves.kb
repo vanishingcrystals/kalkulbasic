@@ -1,0 +1,66 @@
+TYPE TPoint
+    x AS INTEGER
+    y AS INTEGER
+    name AS STRING
+    FUNCTION Len2() AS INTEGER
+        RETURN x * x + y * y
+    END FUNCTION
+END TYPE
+
+TYPE CStack EXTENDS CBase
+    iItems(15) AS INTEGER
+    iTop AS INTEGER
+    iName AS TBUF(8)
+    SUB ConstructL(aName AS STRING)
+        iName = aName
+        PRINT "construct "; iName
+    END SUB
+    SUB PushL(aValue AS INTEGER)
+        iTop >= 16 -> LEAVE KErrOverflow
+        iItems(iTop) = aValue
+        iTop += 1
+    END SUB
+    FUNCTION PopL() AS INTEGER
+        iTop = 0 -> LEAVE KErrUnderflow
+        iTop -= 1
+        RETURN iItems(iTop)
+    END FUNCTION
+    DESTRUCTOR
+        PRINT "destroy "; iName
+    END DESTRUCTOR
+END TYPE
+
+DIM p AS TPoint
+p.x = 3 : p.y = 4 : p.name = "origin+"
+DIM q AS TPoint = p
+q.x = 10
+PRINT p.x; " "; q.x; " "; p.Len2(); " "; q.name; " "; p.0; " "; p.2
+
+HEAP MARK
+DIM s AS CStack = NEWL CStack("alpha")
+s.PushL(5)
+s.PushL(6)
+PRINT s.PopL() + s.PopL()
+TRAPD err
+    PRINT s.PopL()
+END TRAP
+PRINT "trapped "; err; " = "; ERRTEXT(err)
+DELETE s
+HEAP MARKEND
+
+SUB UseStackL()
+    DIM t AS CStack = NEWLC CStack("beta")
+    t.PushL(1)
+    LEAVE KErrNotFound
+    POPANDDESTROY
+END SUB
+
+TRAP err
+    UseStackL()
+END TRAP
+PRINT "after leave: "; ERRTEXT(err)
+
+TRAPD e2
+    DIM bad AS TBUF(4)
+    bad = "toolong"
+END TRAP

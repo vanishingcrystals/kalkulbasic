@@ -1,0 +1,43 @@
+ENUM TDay
+    EMon = 1
+    ETue
+    EWed
+END ENUM
+DIM d AS TDay = ETue
+PRINT "day "; d; " wed "; EWed
+CONST KScale AS REAL = 2
+PRINT KScale * 1.5
+PRINT "args "; ARGC(); " first "; COMMAND(1)
+DIM g(1, 2) AS INTEGER
+g(1, 2) = 12
+PRINT UBOUND(g, 1); UBOUND(g, 2); LBOUND(g); g(1, 2)
+REDIM g(3, 3)
+PRINT UBOUND(g, 2); g(3, 3)
+ASSERT d = ETue
+TYPE CKey EXTENDS CActive
+    iGot AS STRING
+    SUB Start()
+        RequestKey()
+        SetActive()
+    END SUB
+    SUB RunL()
+        IF iStatus = 10 THEN
+            SCHEDULER STOP
+        ELSE
+            iGot &= CHR(iStatus)
+            Start()
+        END IF
+    END SUB
+    SUB DoCancel()
+    END SUB
+END TYPE
+DIM k AS CKey = NEWL CKey()
+k.Start()
+SCHEDULER START
+PRINT "keys: "; k.iGot
+DELETE k
+HEAP MARK
+DIM leak AS CKey = NEWL CKey()
+HEAP MARKEND 1
+DELETE leak
+PANIC "MYAPP", 7

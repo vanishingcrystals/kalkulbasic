@@ -1,0 +1,6 @@
+PLAN P(V0 AS INTEGER) => R0 AS INTEGER
+    ZUSE
+       | V => R
+     V |  0     0
+    END ZUSE
+END PLAN

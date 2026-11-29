@@ -1,0 +1,4 @@
+
+Panic KB-CBASE 2: Bad returned with the cleanup stack grown by 1 item(s)
+  at tests/run/panic_cleanup_balance.kb line 2
+exit 3

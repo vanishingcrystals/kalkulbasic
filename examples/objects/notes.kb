@@ -1,0 +1,49 @@
+' notes.kb - the file commands, with leaves and the cleanup stack
+
+_LIT KNotes = "kalkul_notes.txt"
+
+SUB WriteNotesL(aPath AS STRING)
+    OPEN TO WRITE 1, aPath
+    PUSHL FILE 1
+    WRITE STRING 1, "1936  Z1, mechanical, binary floating point"
+    WRITE STRING 1, "1941  Z3, the first working programmable computer"
+    WRITE STRING 1, "1945  Plankalkül written down"
+    WRITE STRING 1, "2000  first Plankalkül compiler, FU Berlin"
+    POPANDDESTROY
+END SUB
+
+FUNCTION CountLinesL(aPath AS STRING) AS INTEGER
+    DIM n AS INTEGER
+    DIM line$
+    OPEN TO READ 2, aPath
+    PUSHL FILE 2
+    WHILE NOT FILE END(2)
+        READ STRING 2, line$
+        n += 1
+        PRINT "  "; n; ": "; line$
+    WEND
+    POPANDDESTROY
+    RETURN n
+END FUNCTION
+
+DIM err AS INTEGER
+IF FILE EXIST(KNotes) THEN DELETE FILE KNotes
+
+TRAP err
+    WriteNotesL(KNotes)
+    DIM lines AS INTEGER = CountLinesL(KNotes)
+    PRINT lines; " lines"
+END TRAP
+PRINT "first pass: "; ERRTEXT(err)
+
+TRAP err
+    WriteNotesL(KNotes)                ' OPEN TO WRITE never overwrites
+END TRAP
+PRINT "second write: "; ERRTEXT(err); ", file 1 open: "; FILE OPEN(1)
+
+TRAP err
+    PRINT CountLinesL("no_such_file.txt")
+END TRAP
+PRINT "missing file: "; ERRTEXT(err)
+
+DELETE FILE KNotes

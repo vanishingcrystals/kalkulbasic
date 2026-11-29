@@ -1,0 +1,4 @@
+TYPE MThing
+    SUB Go()
+    END SUB
+END TYPE

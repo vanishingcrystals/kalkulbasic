@@ -1,0 +1,44 @@
+DIM b AS S1.8 = 250
+b + 10 => b
+PRINT "wrapped: "; b
+DIM w AS BITS(4) = &ZL00L
+PRINT "zuse literal: "; w; " "; ZUSE(w, 4); " "; BIN(13, 8); " "; HEX(255)
+DIM x AS INTEGER = &HF0
+PRINT x{7..4}; " "; x{3}; " "; x{4}
+3 => x{1..0}
+PRINT x
+DIM a AS 6 × INTEGER
+a(0) = 4 : a(1) = 9 : a(2) = 2 : a(3) = 7 : a(4) = 9 : a(5) = 1
+PRINT ALL(v IN a : v > 0); " "; ANY(v IN a : v > 8); " "; COUNT(v IN a : v > 3)
+PRINT THE(v IN a : v = 7)
+DIM h() AS INTEGER
+h = HAT(v IN a : v > 3)
+PRINT N(h); " elements, last "; h(N(h) - 1)
+h = HATHAT(v IN a : v > 3)
+PRINT N(h)
+PRINT 7 IN a; " "; 8 IN a
+W
+    MU(v IN a : v MOD 2 = 1) => Z0
+    PRINT Z0;
+END W
+PRINT
+W
+    UM(v IN a : TRUE) => Z1
+    PRINT Z1;
+END W
+PRINT
+
+PLAN Add(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    ZUSE
+       | V + V => R
+     V | 0   1    0
+    END ZUSE
+END PLAN
+PRINT Add(200, 100)
+
+PLAN Spr(V0 dx AS INTEGER, V1 dy AS INTEGER) => R0 AS BOOLEAN
+    ABS(dx) => Z0
+    ABS(dy) => Z1
+    (Z0 = 1 ∧ Z1 = 2) ∨ (Z0 = 2 ∧ Z1 = 1) => R0
+END PLAN
+PRINT Spr(1, -2); " "; Spr(2, 2)

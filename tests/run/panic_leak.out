@@ -1,0 +1,5 @@
+leaking one object
+
+Panic ALLOC 1: 1 object(s) still alive when the program ended (missing DELETE?)
+  at tests/run/panic_leak.kb line 6
+exit 3

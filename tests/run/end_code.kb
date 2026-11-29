@@ -1,0 +1,3 @@
+PRINT "stopping with code 4"
+END 4
+PRINT "not reached"

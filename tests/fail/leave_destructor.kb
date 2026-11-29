@@ -1,0 +1,6 @@
+TYPE CX
+    iV AS INTEGER
+    DESTRUCTOR
+        LEAVE KErrGeneral
+    END DESTRUCTOR
+END TYPE

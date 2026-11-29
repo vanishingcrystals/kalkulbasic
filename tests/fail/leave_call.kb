@@ -1,0 +1,6 @@
+SUB InnerL()
+    LEAVE KErrGeneral
+END SUB
+SUB Outer()
+    InnerL()
+END SUB

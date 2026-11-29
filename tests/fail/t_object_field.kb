@@ -1,0 +1,6 @@
+TYPE CX
+    iV AS INTEGER
+END TYPE
+TYPE TBox
+    item AS CX
+END TYPE

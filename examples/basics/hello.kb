@@ -1,0 +1,13 @@
+' hello.kb
+'   kbc -run examples/basics/hello.kb
+
+PRINT "Hello from kalkülBASIC on "; PLATFORM()
+
+DIM answer AS INTEGER = 6
+answer * 7 => answer            ' Zuse's way round: value first, then where it goes
+PRINT "answer:", answer
+
+FOR i = 1 TO 5
+    PRINT i; " ";
+NEXT
+PRINT

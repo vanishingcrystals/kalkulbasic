@@ -1,0 +1,54 @@
+' metronome.kb - two active objects sharing one scheduler
+
+DIM SHARED gFinished AS INTEGER
+
+TYPE CMetronome EXTENDS CActive(KPriorityStandard)
+    iName AS STRING
+    iPeriod AS INTEGER
+    iBeats AS INTEGER
+    iLimit AS INTEGER
+
+    SUB ConstructL(aName AS STRING, aPeriod AS INTEGER, aLimit AS INTEGER)
+        iName = aName
+        iPeriod = aPeriod
+        iLimit = aLimit
+        After(iPeriod)
+        SetActive()
+    END SUB
+
+    SUB RunL()
+        iBeats += 1
+        PRINT iName; " beat "; iBeats
+        iBeats = 3 AND iName = "slow" -> LEAVE KErrGeneral   ' to show RunError
+        IF iBeats < iLimit THEN
+            After(iPeriod)
+            SetActive()
+        ELSE
+            PRINT iName; " finished"
+            gFinished += 1
+            gFinished = 2 -> SCHEDULER STOP
+        END IF
+    END SUB
+
+    FUNCTION RunError(aError AS INTEGER) AS INTEGER
+        PRINT iName; " RunL left with "; ERRTEXT(aError); ", carrying on"
+        After(iPeriod)
+        SetActive()
+        RETURN KErrNone
+    END FUNCTION
+
+    SUB DoCancel()
+        PRINT iName; " cancelled"
+    END SUB
+
+    DESTRUCTOR
+        Cancel()
+    END DESTRUCTOR
+END TYPE
+
+DIM fast AS CMetronome = NEWL CMetronome("fast", 30, 6)
+DIM slow AS CMetronome = NEWL CMetronome("slow", 75, 4)
+SCHEDULER START
+PRINT "scheduler stopped"
+DELETE fast
+DELETE slow

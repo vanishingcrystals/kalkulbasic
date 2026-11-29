@@ -1,0 +1,4 @@
+
+Panic ALLOC 1: 1 object(s) allocated since HEAP MARK were not deleted
+  at tests/run/panic_heapmark.kb line 8
+exit 3

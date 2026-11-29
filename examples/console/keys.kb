@@ -1,0 +1,46 @@
+' keys.kb - reading the keyboard through an active object; q quits
+
+TYPE CKeyReader EXTENDS CActive(KPriorityUserInput)
+    iCount AS INTEGER
+    SUB Listen()
+        RequestKey()
+        SetActive()
+    END SUB
+    SUB RunL()
+        IF iStatus = ASC("q") THEN
+            SCHEDULER STOP
+            EXIT SUB
+        END IF
+        iCount += 1
+        PRINT "key "; iStatus; " ("; CHR(iStatus); ")"
+        Listen()
+    END SUB
+    SUB DoCancel()
+    END SUB
+END TYPE
+
+TYPE CClock EXTENDS CActive
+    SUB Tick()
+        After(2000)
+        SetActive()
+    END SUB
+    SUB RunL()
+        PRINT "  "; TIME$()
+        Tick()
+    END SUB
+    SUB DoCancel()
+    END SUB
+    DESTRUCTOR
+        Cancel()
+    END DESTRUCTOR
+END TYPE
+
+PRINT "type something, q to quit"
+DIM keys AS CKeyReader = NEWL CKeyReader()
+DIM clock AS CClock = NEWL CClock()
+keys.Listen()
+clock.Tick()
+SCHEDULER START
+PRINT keys.iCount; " key(s)"
+DELETE keys
+DELETE clock

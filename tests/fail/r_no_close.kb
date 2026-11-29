@@ -1,0 +1,3 @@
+TYPE RHandle
+    iN AS INTEGER
+END TYPE

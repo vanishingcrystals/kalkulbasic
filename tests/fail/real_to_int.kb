@@ -1,0 +1,2 @@
+DIM r AS REAL = 2.5
+DIM n AS INTEGER = r

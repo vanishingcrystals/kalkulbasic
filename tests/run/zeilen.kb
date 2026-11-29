@@ -1,0 +1,26 @@
+' Zuse's max, written the two-dimensional way
+PLAN Max(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    ZUSE
+       | V => R
+     V | 0    0
+     S | 1.8  1.8
+       | R < V -> V => R
+     V | 0   1    1    0
+     S | 1.8 1.8  1.8  1.8
+    END ZUSE
+END PLAN
+
+PLAN Sum(V0 AS 4 × INTEGER) => R0 AS INTEGER
+    0 => R0
+    W1(N(V0))
+        ZUSE
+           | R + V => R
+         V | 0   0    0
+         K |     i
+        END ZUSE
+    END W
+END PLAN
+PRINT Max(17, 200); " "; Max(90, 3)
+DIM v AS 4 × INTEGER
+v(0) = 1 : v(1) = 2 : v(2) = 3 : v(3) = 4
+PRINT Sum(v)

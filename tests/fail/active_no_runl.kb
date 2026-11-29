@@ -1,0 +1,4 @@
+TYPE CT EXTENDS CActive
+    SUB DoCancel()
+    END SUB
+END TYPE

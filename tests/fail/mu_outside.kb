@@ -1,0 +1,2 @@
+DIM a(2) AS INTEGER
+PRINT MU(x IN a : x > 0)

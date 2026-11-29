@@ -1,0 +1,97 @@
+' shapes.kb - T, C, R and M types side by side
+
+ENUM TKind
+    ECircle
+    ESquare
+END ENUM
+
+TYPE TPoint
+    x AS REAL
+    y AS REAL
+    FUNCTION Describe() AS STRING
+        RETURN "(" & x & ", " & y & ")"
+    END FUNCTION
+END TYPE
+
+TYPE MShape
+    DECLARE FUNCTION Area() AS REAL
+    DECLARE FUNCTION Label() AS STRING
+END TYPE
+
+TYPE CShape EXTENDS CBase IMPLEMENTS MShape
+    iAt AS TPoint
+    iKind AS TKind
+    FUNCTION Area() AS REAL
+        RETURN 0
+    END FUNCTION
+    FUNCTION Label() AS STRING
+        RETURN "shape at " & iAt.Describe()
+    END FUNCTION
+END TYPE
+
+TYPE CCircle EXTENDS CShape
+    iRadius AS REAL
+    SUB ConstructL(aAt AS TPoint, aRadius AS REAL)
+        aRadius <= 0 -> LEAVE KErrArgument
+        iAt = aAt
+        iRadius = aRadius
+        iKind = ECircle
+    END SUB
+    FUNCTION Area() AS REAL
+        RETURN KPi * iRadius ^ 2
+    END FUNCTION
+    FUNCTION Label() AS STRING
+        RETURN "circle r=" & iRadius & ", " & BASE.Label()
+    END FUNCTION
+END TYPE
+
+TYPE CSquare EXTENDS CShape
+    iSide AS REAL
+    SUB ConstructL(aAt AS TPoint, aSide AS REAL)
+        iAt = aAt
+        iSide = aSide
+        iKind = ESquare
+    END SUB
+    FUNCTION Area() AS REAL
+        RETURN iSide * iSide
+    END FUNCTION
+END TYPE
+
+TYPE RCounter
+    iCount AS INTEGER
+    SUB Add()
+        iCount += 1
+    END SUB
+    SUB Close()
+        PRINT "counter closed at "; iCount
+    END SUB
+END TYPE
+
+SUB Report(aShape AS MShape, BYREF aCounter AS RCounter)
+    aCounter.Add()
+    PRINT aShape.Label(); ": area "; CINT(aShape.Area() * 100) / 100
+END SUB
+
+DIM p AS TPoint
+p.x = 1 : p.y = 2
+DIM q AS TPoint = p             ' T types copy
+q.x = 10
+PRINT "p = "; p.Describe(); ", q = "; q.Describe()
+
+DIM counter AS RCounter
+DIM shapes(1) AS CShape
+shapes(0) = NEWL CCircle(p, 1.5)
+shapes(1) = NEWL CSquare(q, 3)
+FOR k = 0 TO 1
+    Report(shapes(k), counter)
+NEXT
+
+TRAPD err
+    DIM bad AS CCircle = NEWL CCircle(p, -1)
+END TRAP
+PRINT "circle with radius -1: "; ERRTEXT(err)
+
+FOR k = 0 TO 1
+    DELETE shapes(k)
+NEXT
+counter.Close()

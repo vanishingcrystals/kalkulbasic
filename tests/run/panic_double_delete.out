@@ -1,0 +1,4 @@
+
+Panic KB-CBASE 5: CX object deleted twice
+  at tests/run/panic_double_delete.kb line 6
+exit 3

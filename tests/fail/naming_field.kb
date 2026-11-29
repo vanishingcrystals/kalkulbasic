@@ -1,0 +1,3 @@
+TYPE CThing
+    count AS INTEGER
+END TYPE

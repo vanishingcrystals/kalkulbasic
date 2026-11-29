@@ -1,0 +1,3 @@
+TYPE Point
+    x AS INTEGER
+END TYPE

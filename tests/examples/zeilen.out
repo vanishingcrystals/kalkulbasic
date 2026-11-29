@@ -1,0 +1,5 @@
+Max8(17, 200)      200
+Max8Linear(90, 3)  90
+Max8(300, 1)       44   (300 is 44 in 8 bits)
+Total              14
+exit 0

@@ -1,0 +1,5 @@
+bits wrap to 0
+
+Panic KB-ARITH 1: integer overflow
+  at tests/run/panic_overflow.kb line 6
+exit 3

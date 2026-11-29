@@ -1,0 +1,3 @@
+SUB Load()
+    OPEN TO READ 1, "x.txt"
+END SUB

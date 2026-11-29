@@ -1,0 +1,4 @@
+
+Panic KB-ARRAY 1: index 4 outside 0..3
+  at tests/run/panic_bounds.kb line 3
+exit 3

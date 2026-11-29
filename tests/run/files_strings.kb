@@ -1,0 +1,56 @@
+_LIT KFile = "kb_test_out.txt"
+SUB SaveL(aLines() AS STRING)
+    OPEN TO WRITE 1, KFile
+    PUSHL FILE 1
+    FOR k = 0 TO UBOUND(aLines)
+        WRITE STRING 1, aLines(k)
+    NEXT
+    POPANDDESTROY
+END SUB
+DIM lines(2) AS STRING
+lines(0) = "first" : lines(1) = "zweite Zeile" : lines(2) = "ü and ⇒"
+SaveL(lines)
+DIM line$
+DIM count AS INTEGER
+TRAPD err
+    OPEN TO READ 2, KFile
+    PUSHL FILE 2
+    DO
+        READ STRING 2, line$
+        count += 1
+        PRINT count; ": "; line$; " ("; LEN(line$); "/"; ULEN(line$); ")"
+    LOOP
+    POP
+END TRAP
+PRINT "stopped with "; ERRTEXT(err); ", file 2 open: "; FILE OPEN(2)
+TRAP err
+    SaveL(lines)
+END TRAP
+PRINT "second save: "; ERRTEXT(err)
+DELETE FILE KFile
+PRINT "exists: "; FILE EXIST(KFile)
+
+MAKE MEMBLOCK 1, 16
+WRITE MEMBLOCK BYTE 1, 0, 255
+WRITE MEMBLOCK DWORD 1, 4, 305419896
+WRITE MEMBLOCK BITS 1, 70, 5, 21
+PRINT MEMBLOCK BYTE(1, 0); " "; HEX(MEMBLOCK DWORD(1, 4)); " "; MEMBLOCK BITS(1, 70, 5); " "; MEMBLOCK SIZE(1)
+DELETE MEMBLOCK 1
+
+FOR v = 1 TO 12 STEP 4
+    SELECT CASE v
+    CASE 1
+        PRINT "one"
+    CASE 2 TO 5, 7
+        PRINT "two..five"
+    CASE IS >= 9
+        PRINT "big"
+    CASE ELSE
+        PRINT "other"
+    END SELECT
+NEXT
+DIM s AS STRING = "  Plankalkül  "
+PRINT "["; TRIM(s); "] ["; UCASE(LEFT(TRIM(s), 4)); "] "; INSTR(s, "kal"); " "; MID(s, 3, 4); " "; CHR(65) & STR(3.5) & STR(TRUE)
+PRINT VAL("2.5") * 2; " "; VALINT("&HFF"); " "; INT(-2.5); " "; FIX(-2.5); " "; CINT(2.5); " "; 7 \ 2; " "; 7 MOD 3; " "; 2 ^ 10; " "; 7 / 2
+PRINT IIF(3 > 2, "yes", "no"); " "; MIN(3, 1.5); " "; MAX(4, 9); " "; ABS(-7); " "; SGN(-3.2); " "; SQR(16)
+PRINT PLATFORM(); " "; LEN(STR(TIMER())) > 0

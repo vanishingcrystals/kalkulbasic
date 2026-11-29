@@ -1,0 +1,7 @@
+TYPE RH
+    iN AS INTEGER
+    SUB Close()
+    END SUB
+END TYPE
+DIM h AS RH
+DELETE h

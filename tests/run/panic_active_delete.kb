@@ -1,0 +1,13 @@
+TYPE CT EXTENDS CActive
+    SUB Go()
+        After(1000)
+        SetActive()
+    END SUB
+    SUB RunL()
+    END SUB
+    SUB DoCancel()
+    END SUB
+END TYPE
+DIM t AS CT = NEWL CT()
+t.Go()
+DELETE t

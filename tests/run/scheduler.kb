@@ -1,0 +1,68 @@
+' deterministic scheduler test: immediate completions, priorities, timers, cancel, RunError
+DIM SHARED gDone AS INTEGER
+DIM SHARED gSleeper AS CSleeper
+
+TYPE CSleeper EXTENDS CActive
+    SUB Start()
+        After(100000)
+        SetActive()
+    END SUB
+    SUB RunL()
+        PRINT "sleeper woke (should not happen)"
+    END SUB
+    SUB DoCancel()
+        PRINT "sleeper: DoCancel"
+    END SUB
+    DESTRUCTOR
+        Cancel()
+    END DESTRUCTOR
+END TYPE
+
+TYPE CStepper EXTENDS CActive
+    iName AS STRING
+    iLeft AS INTEGER
+    SUB ConstructL(aName AS STRING, aSteps AS INTEGER)
+        iName = aName
+        iLeft = aSteps
+        Kick()
+    END SUB
+    SUB Kick()
+        Complete(KErrNone)
+        SetActive()
+    END SUB
+    SUB RunL()
+        PRINT iName; " step, "; iLeft; " left, status "; iStatus
+        iLeft -= 1
+        iLeft = 1 AND iName = "low" -> LEAVE KErrTimedOut
+        IF iLeft > 0 THEN
+            Kick()
+        ELSE
+            gDone += 1
+            IF gDone = 2 THEN
+                gSleeper.Cancel()
+                PRINT "sleeper active after cancel: "; gSleeper.IsActive()
+                SCHEDULER STOP
+            END IF
+        END IF
+    END SUB
+    FUNCTION RunError(aError AS INTEGER) AS INTEGER
+        PRINT iName; " RunError "; ERRTEXT(aError)
+        Kick()
+        RETURN KErrNone
+    END FUNCTION
+    SUB DoCancel()
+    END SUB
+END TYPE
+
+TYPE CHigh EXTENDS CStepper(KPriorityHigh)
+END TYPE
+
+gSleeper = NEWL CSleeper()
+gSleeper.Start()
+DIM low AS CStepper = NEWL CStepper("low", 3)
+DIM high AS CHigh = NEWL CHigh("high", 3)
+SCHEDULER START
+PRINT "stopped"
+DELETE low
+DELETE high
+DELETE gSleeper

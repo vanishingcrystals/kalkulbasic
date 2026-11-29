@@ -1,0 +1,4 @@
+TYPE TPoint
+    x AS INTEGER
+END TYPE
+DIM p AS TPoint = NEWL TPoint()

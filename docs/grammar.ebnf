@@ -1,0 +1,101 @@
+(* kalkulBASIC 0.1 syntax, ISO EBNF.
+   Keywords are case-insensitive and shown in upper case.  NL is the end of
+   a line; ':' may stand wherever NL separates statements.  Multi-word
+   commands (CMD) are single tokens, see COMMANDS.md.  ZUSE blocks and
+   directives are handled before parsing and do not appear here. *)
+
+program        = { item } ;
+item           = routine | typedecl | enumdecl | statement ;
+
+(* ---- declarations ---- *)
+
+routine        = ( "SUB" name [ params ] NL block "END" "SUB" )
+               | ( "FUNCTION" name [ params ] "AS" type NL block "END" "FUNCTION" )
+               | ( "PLAN" name "(" [ slot { "," slot } ] ")" "=>" results NL block "END" "PLAN" ) ;
+params         = "(" [ param { "," param } ] ")" ;
+param          = [ "BYREF" | "BYVAL" ] name [ "(" { "," } ")" ] "AS" type ;
+slot           = name [ name ] ( "AS" type | annotation ) ;     (* V0 alias AS T, or V0[:8.0] *)
+results        = slot | "(" slot { "," slot } ")" ;
+
+typedecl       = "TYPE" name [ "EXTENDS" name [ "(" expr ")" ] ] [ "IMPLEMENTS" name { "," name } ] NL
+                 { member NL } "END" "TYPE" ;
+member         = field | method | "DECLARE" header | destructor ;
+field          = [ "AS" type ] fieldname { "," fieldname } [ "AS" type ] ;
+fieldname      = name [ "(" expr { "," expr } ")" ] ;
+method         = ( "SUB" | "FUNCTION" ) ... (* as routine, the name may be a keyword *) ;
+header         = ( "SUB" name [ params ] ) | ( "FUNCTION" name [ params ] "AS" type ) ;
+destructor     = "DESTRUCTOR" NL block "END" "DESTRUCTOR" ;
+
+enumdecl       = "ENUM" name NL { name [ "=" expr ] { "," name [ "=" expr ] } NL } "END" "ENUM" ;
+
+type           = { size ( "*" | "x" | "×" ) } basetype ;
+size           = integer | name ;
+basetype       = "INTEGER" | "REAL" | "DOUBLE" | "BOOLEAN" | "STRING" | "BIT" | "S0"
+               | "BITS" "(" expr ")" | "S1." digits | "TBUF" "(" expr ")" | name ;
+
+(* ---- statements ---- *)
+
+block          = { statement } ;
+statement      = dim | redim | const | assign | yield | guard | call | if | select
+               | for | while | do | repeat | wloop | "FIN" [ integer ]
+               | ( "EXIT" exitkind ) | ( "CONTINUE" [ exitkind ] )
+               | print | input | ( "RETURN" [ expr ] ) | ( "END" [ expr ] )
+               | ( "LEAVE" expr ) | ( "LEAVEIFERROR" expr ) | trap
+               | ( "PUSHL" [ "FILE" | "MEMBLOCK" ] expr ) | ( ( "POP" | "POPANDDESTROY" ) [ expr ] )
+               | ( "PANIC" expr "," expr ) | ( "ASSERT" expr [ "," expr "," expr ] )
+               | ( "DELETE" expr ) | command ;
+
+dim            = "DIM" [ "SHARED" ] [ "AS" type ] dimitem { "," dimitem } ;
+dimitem        = name [ "(" [ expr { "," expr } ] ")" ] [ "AS" type ] [ "=" expr ] ;
+redim          = "REDIM" [ "PRESERVE" ] name "(" expr { "," expr } ")" [ "AS" type ] ;
+const          = ( "CONST" | "_LIT" ) name [ "AS" type ] "=" expr { "," name [ "AS" type ] "=" expr } ;
+
+assign         = [ "LET" ] target ( "=" | "+=" | "-=" | "*=" | "/=" | "\=" | "&=" ) expr ;
+yield          = expr "=>" ( target | "(" target { "," target } ")" ) ;
+guard          = expr "->" statement ;
+call           = expr                                (* a call, with or without brackets *)
+               | name expr { "," expr } ;
+target         = postfix ;
+
+if             = "IF" expr "THEN" ( linestmts [ "ELSE" linestmts ]
+                                  | NL block { "ELSEIF" expr "THEN" NL block } [ "ELSE" NL block ] ( "END" "IF" | "ENDIF" ) ) ;
+linestmts      = statement { ":" statement } ;
+select         = "SELECT" "CASE" expr NL { "CASE" ( "ELSE" | caseitem { "," caseitem } ) NL block } "END" "SELECT" ;
+caseitem       = expr [ "TO" expr ] | "IS" relop expr ;
+for            = "FOR" name "=" expr "TO" expr [ "STEP" expr ] NL block "NEXT" [ name ] ;
+while          = "WHILE" expr NL block ( "WEND" | "END" "WHILE" | "ENDWHILE" ) ;
+do             = "DO" [ ( "WHILE" | "UNTIL" ) expr ] NL block "LOOP" [ ( "WHILE" | "UNTIL" ) expr ] ;
+repeat         = "REPEAT" NL block "UNTIL" expr ;
+wloop          = ( "W" | "W0" | "W1" | "W2" | "W3" | "W4" | "W5" ) [ "(" expr [ "," expr ] ")" ] [ "=>" name ]
+                 NL block "END" "W" ;
+exitkind       = "FOR" | "DO" | "WHILE" | "REPEAT" | "W" | "SUB" | "FUNCTION" | "PLAN" ;
+trap           = ( "TRAP" | "TRAPD" ) name NL block "END" "TRAP" ;
+print          = ( "PRINT" | "?" ) { expr | ";" | "," } ;
+input          = "INPUT" [ string ( ";" | "," ) ] target { "," target } ;
+command        = CMD [ expr { "," expr } ] ;
+
+(* ---- expressions, loosest first ---- *)
+
+expr           = andalso { "ORELSE" andalso } ;
+andalso        = orxor { "ANDALSO" orxor } ;
+orxor          = and { ( "OR" | "XOR" ) and } ;
+and            = not { "AND" not } ;
+not            = "NOT" not | compare ;
+compare        = shift { ( relop | "IN" ) shift } ;
+relop          = "=" | "<>" | "<" | ">" | "<=" | ">=" ;
+shift          = concat { ( "SHL" | "SHR" ) concat } ;
+concat         = additive { "&" additive } ;
+additive       = mod { ( "+" | "-" ) mod } ;
+mod            = intdiv { "MOD" intdiv } ;
+intdiv         = term { "\" term } ;
+term           = unary { ( "*" | "/" ) unary } ;
+unary          = ( "-" | "+" ) unary | power ;
+power          = postfix [ "^" unary ] ;
+postfix        = primary { "(" [ expr { "," expr } ] ")" | "." name | "." integer
+                         | "{" expr [ ".." expr ] "}" | annotation } ;
+annotation     = "[:" spec "]" ;
+primary        = number | string | "TRUE" | "FALSE" | "NOTHING" | name | "THIS"
+               | "BASE" "." name | ( "NEWL" | "NEWLC" ) name [ "(" [ expr { "," expr } ] ")" ]
+               | quantifier | CMD "(" [ expr { "," expr } ] ")" | "(" expr ")" ;
+quantifier     = ( "ALL" | "ANY" | "COUNT" | "THE" | "HAT" | "HATHAT" | "MU" | "UM" )
+                 "(" name "IN" expr ":" expr ")" ;
