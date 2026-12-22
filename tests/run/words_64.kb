@@ -1,0 +1,14 @@
+' a 64-bit word with its top bit set is greater than every INTEGER, and an
+' ELSE below a one-line IF belongs to the block around it
+DIM w AS BITS(64), i AS INTEGER = 5, x AS INTEGER
+w = &HFFFFFFFFFFFFFFFF
+PRINT w > i; " "; w < i; " "; i < w; " "; w = -1; " "; w >= 0
+w = 5
+PRINT w = i; " "; w > -1; " "; i >= w; " "; w <> i
+FOR x = 1 TO 3
+    IF x > 1 THEN
+        IF x > 2 THEN PRINT "three"
+    ELSE
+        PRINT "one"
+    END IF
+NEXT

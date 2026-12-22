@@ -418,7 +418,16 @@ static void kb_chk_real(kb_real r)
     if (!(r >= -9223372036854775808.0 && r < 9223372036854775808.0))
         kb_panic("KB-ARITH", 3, "real value %g does not fit an INTEGER", r);
 }
-kb_int kb_cint(kb_real r)  { kb_chk_real(r); return (kb_int)(r < 0 ? ceil(r - 0.5) : floor(r + 0.5)); }
+/* halves away from zero; adding 0.5 would round once more above 2^52 */
+kb_int kb_cint(kb_real r)
+{
+    kb_real t;
+    kb_chk_real(r);
+    t = r < 0 ? ceil(r) : floor(r);
+    if (r - t >= 0.5) t += 1;
+    else if (t - r >= 0.5) t -= 1;
+    return (kb_int)t;
+}
 kb_int kb_floor(kb_real r) { kb_chk_real(floor(r)); return (kb_int)floor(r); }
 kb_int kb_fix(kb_real r)   { kb_chk_real(r); return (kb_int)r; }
 

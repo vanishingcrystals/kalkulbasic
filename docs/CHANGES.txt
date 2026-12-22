@@ -1,6 +1,22 @@
 kalkulBASIC release notes
 =========================
 
+Version 0.1.2
+
+Fixes
+- an index that calls a function returning a record, or uses a quantifier,
+  is ready before the store it belongs to (a(F(i).n) = x stored in a(0))
+- a(F()) += x calls F once
+- the value of an assignment is worked out before its place, so a call in
+  the value may resize the array the value goes into
+- operands, arguments and indices are worked out from left to right with
+  every C compiler; the order used to be the C compiler's
+- a 64-bit word with its top bit set compares with an INTEGER by its value
+  (it compared as a negative number)
+- a one-line IF no longer takes the ELSE of a block IF on a later line
+- CINT is exact above 2^52 and gives 0 for 0.49999999999999994; it added 0.5
+  first, which could round once more
+
 Version 0.1.1
 
 Compiler

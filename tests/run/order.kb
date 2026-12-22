@@ -1,0 +1,171 @@
+' Operands, arguments and indices are worked out from left to right, and
+' the value of an assignment before the place it goes to.
+TYPE TPaar
+    a AS INTEGER
+    b(3) AS INTEGER
+    FUNCTION Sum(x AS INTEGER, y AS INTEGER) AS INTEGER
+        RETURN a + x * y
+    END FUNCTION
+END TYPE
+
+DIM SHARED g AS INTEGER, z() AS INTEGER, st AS STRING
+
+FUNCTION F(x AS INTEGER) AS INTEGER
+    PRINT x; " ";
+    RETURN x
+END FUNCTION
+
+FUNCTION FS(x AS INTEGER) AS STRING
+    PRINT x; " ";
+    RETURN STR$(x)
+END FUNCTION
+
+FUNCTION FP(x AS INTEGER) AS TPaar
+    DIM p AS TPaar
+    PRINT x; " ";
+    p.a = x
+    RETURN p
+END FUNCTION
+
+FUNCTION Three(a AS INTEGER, b AS INTEGER, c AS INTEGER) AS INTEGER
+    RETURN 100 * a + 10 * b + c
+END FUNCTION
+
+FUNCTION Joined(a AS STRING, b AS INTEGER, c AS STRING) AS STRING
+    RETURN a + STR$(b) + c
+END FUNCTION
+
+FUNCTION Mixed(p AS TPaar, x AS INTEGER) AS INTEGER
+    RETURN 10 * p.a + x
+END FUNCTION
+
+SUB Swap2(BYREF a AS INTEGER, BYREF b AS INTEGER)
+    DIM t AS INTEGER = a
+    a = b
+    b = t
+END SUB
+
+FUNCTION Bump() AS INTEGER
+    g = g + 1
+    RETURN g
+END FUNCTION
+
+' makes z longer and moves it
+FUNCTION Grow() AS INTEGER
+    REDIM PRESERVE z(UBOUND(z) + 5000)
+    RETURN UBOUND(z)
+END FUNCTION
+
+FUNCTION NewText() AS STRING
+    st = "new" + STR$(LEN(st))
+    RETURN "!"
+END FUNCTION
+
+FUNCTION ChangePair(BYREF p AS TPaar) AS INTEGER
+    p.a = 7
+    RETURN 1
+END FUNCTION
+
+DIM a(9) AS INTEGER, t(3, 3) AS INTEGER, r AS REAL, b AS BITS(8), p AS TPaar, s AS STRING, i AS INTEGER, ok AS BOOLEAN
+
+PRINT F(1) * F(2); " product"
+PRINT F(1) + F(2) * F(3) - F(4); " sum"
+PRINT F(6) / F(3); " quotient"
+PRINT F(2) ^ F(3); " power"
+PRINT F(7) \ F(2) + F(9) MOD F(4); " whole"
+PRINT (F(5) AND F(3)) + (F(8) OR F(1)) + (F(1) SHL F(4)); " bits"
+PRINT F(1) < F(2); " less"
+PRINT FS(1) < FS(2); " text less"
+PRINT FS(1) + FS(2) + FS(3); " text"
+PRINT FS(1) & F(2) & FS(3); " joined"
+PRINT Three(F(1), F(2), F(3)); " arguments"
+PRINT MAX(F(1), F(2)); " command"
+PRINT MID$(FS(12345), F(2), F(3)); " part"
+PRINT t(F(1), F(2)); " indices"
+PRINT (F(1) = 1) AND (F(2) = 2) AND (F(3) = 3); " and"
+PRINT FP(1).a * F(2) + FP(3).a; " records"
+PRINT F(1) * FP(2).a; " number and record"
+PRINT Three(F(1), FP(2).a, F(3)); " record argument"
+PRINT FP(4).Sum(F(2), F(3)); " method"
+b = F(9) * F(3)
+PRINT b; " word"
+PRINT F(3) IN a; " in"
+
+' a variable is read where it stands
+g = 1
+PRINT g + Bump() * 10 + g * 100
+g = 1
+PRINT Bump() + g; " "; Three(g, Bump(), g)
+g = 1
+PRINT Three(Bump(), g, Bump()); " "; a(g) + Bump() + g
+st = "old"
+PRINT st + NewText() + st
+st = "old"
+PRINT Joined(st, LEN(NewText()), st)
+p.a = 3
+PRINT Mixed(p, ChangePair(p)); " "; p.a
+
+' the value first, then the place
+a(F(1)) = F(2)
+PRINT a(1); " assignment"
+F(3) => a(F(2))
+PRINT a(2); " Zuse's assignment"
+a(F(1)) += F(5)
+PRINT a(1); " once"
+t(F(1), F(2)) += 4
+PRINT t(1, 2); " once"
+p.b(F(3)) += 2
+PRINT p.b(3); " once"
+p.b(F(3)) *= F(6)
+PRINT p.b(3); " once"
+
+' a value that moves the array it goes into
+REDIM z(3)
+z(2) = Grow()
+PRINT z(2); " "; UBOUND(z)
+z(2) = z(2) + Grow()
+PRINT z(2); " "; UBOUND(z)
+Grow() => z(3)
+PRINT z(3)
+z(Grow()) = 8
+PRINT z(UBOUND(z)); " "; UBOUND(z)
+z(0) += Grow()
+PRINT z(0)
+PRINT z(0) + Grow() + z(0)
+a(3) = 30
+a(4) = 40
+Swap2 a(F(3)), a(F(4))
+PRINT a(3); " "; a(4)
+
+' conditions are worked out anew each time round
+i = 0
+g = 0
+WHILE Bump() + g < 12 ANDALSO F(g) * F(g + 1) > 0
+    i = i + 1
+WEND
+PRINT i; " rounds"
+DO
+    i = i + 1
+LOOP UNTIL Bump() * Bump() > 100
+PRINT i; " rounds"
+IF F(1) > F(2) THEN
+    PRINT "wrong"
+ELSEIF F(3) + F(4) = 7 THEN
+    PRINT "right"
+END IF
+FOR i = F(1) TO F(5) STEP F(2)
+NEXT
+PRINT i; " loop"
+SELECT CASE F(2) * F(3)
+CASE F(5) + F(1): PRINT "six"
+END SELECT
+ok = F(1) = 2 ANDALSO F(3) = 3
+PRINT ok
+PRINT IIF(F(1) = 1, F(2) + F(3), F(4) + F(5)); " one side"
+' places that need work of their own
+a(FP(5).a) = 55
+FP(6).a => a(FP(7).a)
+PRINT a(5); " "; a(7)
+b = 0
+b{F(3)} = 1
+PRINT b

@@ -666,7 +666,8 @@ static Node *parse_if(void)
         /* single-line IF */
         if (is_op(O_COLON)) adv();
         VPUSH(n->list2, line_stmts());
-        if (accept_kw(K_ELSE)) n->c = line_stmts();
+        /* an ELSE on a later line belongs to an IF block around this one */
+        if (!(P > 0 && T->v[P - 1].kind == T_NL) && accept_kw(K_ELSE)) n->c = line_stmts();
         if (tk()->kind == T_NL && !(P > 0 && T->v[P - 1].kind == T_NL)) adv();
         return n;
     }

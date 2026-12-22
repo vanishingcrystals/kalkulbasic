@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <stdarg.h>
 
-#define KBC_VERSION "0.1.1"
+#define KBC_VERSION "0.1.2"
 
 typedef int64_t kint;
 
@@ -146,6 +146,7 @@ enum {
     /* expressions */
     E_INT, E_REAL, E_STR, E_BOOL, E_NOTHING, E_NAME, E_CALL, E_FIELD, E_COMP, E_BITSEL,
     E_UN, E_BIN, E_NEWL, E_QUANT, E_THIS, E_BASE, E_ANNOT, E_CMDFN, E_IN,
+    E_HELD,              /* made by gen_expr.c: a value already worked out, its X in sym */
     /* statements */
     S_BLOCK, S_DIM, S_REDIM, S_CONST, S_ENUM, S_ASSIGN, S_YIELD, S_GUARD, S_CALL, S_IF,
     S_SELECT, S_FOR, S_WHILE, S_DO, S_REPEAT, S_W, S_FIN, S_EXIT, S_CONTINUE, S_PRINT,

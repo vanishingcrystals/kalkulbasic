@@ -87,7 +87,7 @@ static X target(Fn *f, Node *t, Type *rhs_type)
 
 static void assign_bitsel(Fn *f, Node *t, X rhs)
 {
-    X b = gen_lvalue(f, t->a, 1);
+    X b = gen_lvalue(f, has_effects(f, t->a) ? hold_indices(f, t->a) : t->a, 1);
     int w;
     char *v;
     Value hv, lv;
@@ -96,7 +96,11 @@ static void assign_bitsel(Fn *f, Node *t, X rhs)
     w = b.ty->k == TY_BITS ? b.ty->bits : 64;
     v = conv(f, rhs, ty_bitsn(64), t, "a bit assignment");
     if (!t->c) {
-        char *k = conv(f, gen_expr(f, t->b), ty_int, t->b, "a bit number");
+        X kx = gen_expr(f, t->b);
+        char *k;
+        if (has_effects(f, t->b)) kx = hold(f, kx);
+        k = conv(f, kx, ty_int, t->b, "a bit number");
+        flush_pre(f, f->pre);
         emit(f, "%s = (%s)kb_bitput((kb_bits)(%s), %s, %s, (kb_bits)(%s), %d);\n", b.c, cty(b.ty), b.c, k, k, v, w);
         return;
     }
@@ -104,6 +108,7 @@ static void assign_bitsel(Fn *f, Node *t, X rhs)
         error_at(t->file, t->line, "a bit range {hi..lo} needs constant bounds");
         return;
     }
+    flush_pre(f, f->pre);
     emit(f, "%s = (%s)kb_bitput((kb_bits)(%s), %lld, %lld, (kb_bits)(%s), %d);\n", b.c, cty(b.ty), b.c,
          (long long)hv.i, (long long)lv.i, v, w);
 }
@@ -115,7 +120,17 @@ static void assign_to(Fn *f, Node *t, X rhs)
     lv = target(f, t, rhs.ty);
     if (lv.ty->k == TY_ERR || rhs.ty->k == TY_ERR) return;
     if (rhs.ty->k == TY_VOID) { error_at(t->file, t->line, "a SUB has no value to assign"); return; }
+    flush_pre(f, f->pre);           /* the loops and calls the place itself needs */
     emit_assign(f, lv, rhs, t);
+}
+
+/* the value is worked out before the place it goes to: what the value does
+   may move the place (a call that resizes the array) */
+static X value_first(Fn *f, Node *value, Node *place, X r)
+{
+    while (place->k == E_ANNOT) place = place->a;
+    if (place->k == E_NAME || r.ty->k == TY_ERR || r.ty->k == TY_VOID) return r;
+    return has_effects(f, value) || has_effects(f, place) ? hold(f, r) : r;
 }
 
 static int compound_op(int op)
@@ -648,21 +663,25 @@ void gen_stmt(Fn *f, Node *s)
         return;
     }
     case S_ASSIGN: {
-        Node *rhs = s->b;
+        Node *rhs = s->b, *place;
         begin(f, s, &p);
+        place = s->a;
         if (s->op != O_EQ) {
             Node *bn = xcalloc(1, sizeof *bn);
+            /* a(F()) += 1 names the place twice and runs F once */
+            if (has_effects(f, s->a)) place = hold_indices(f, s->a);
             *bn = *s;
             bn->k = E_BIN;
             bn->op = compound_op(s->op);
-            bn->a = s->a;
+            bn->a = place;
             bn->b = s->b;
             rhs = bn;
         }
         r = gen_expr(f, rhs);
+        r = value_first(f, rhs, place, r);
         flush_pre(f, &p);
         f->pre = &p;
-        assign_to(f, s->a, r);
+        assign_to(f, place, r);
         flush_pre(f, &p);
         finish(f);
         return;
@@ -670,6 +689,7 @@ void gen_stmt(Fn *f, Node *s)
     case S_YIELD:
         begin(f, s, &p);
         r = gen_expr(f, s->a);
+        if (s->list.n == 1) r = value_first(f, s->a, s->list.v[0], r);
         flush_pre(f, &p);
         f->pre = &p;
         if (s->list.n == 1 && !(r.ty->k == TY_TUPLE && s->flag)) {

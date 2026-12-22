@@ -53,6 +53,7 @@ void flush_pre(Fn *f, Buf *p)
 }
 
 static X mkx(char *c, Type *t) { X x; x.c = c; x.ty = t; x.lv = 0; x.root = NULL; return x; }
+static int is_ao_builtin(const char *name);
 static X errx(void) { return mkx(xstrdup("0"), ty_err); }
 
 int is_zslot(const char *name)
@@ -255,6 +256,147 @@ char *conv(Fn *f, X x, Type *to, Node *at, const char *what)
     return x.c;
 }
 
+/* ------------------------------------------------------------------ order of evaluation */
+/*
+ * Operands, arguments and indices are worked out from left to right.  C
+ * leaves the order open, so an operand is put into a temporary first when
+ * a neighbour could change it, or be changed by it.  Expressions without
+ * effects, and everything in a plan, stay one C expression.
+ */
+
+static int routine_effects(const char *name)
+{
+    Routine *r = find_routine(name);
+    int ci;
+    if (r) return r->kind != R_PLAN;
+    ci = cmd_find_func(name, -1);
+    if (ci < -1) ci = -2 - ci;           /* any number of arguments */
+    return ci >= 0 && (kb_cmds[ci].flags & F_IMPURE) != 0;
+}
+
+/* whether any type has a method of this name */
+static int method_name(const char *name)
+{
+    int i;
+    for (i = 0; i < G_prog->classes.n; i++) if (find_method(G_prog->classes.v[i], name)) return 1;
+    return is_ao_builtin(name);
+}
+
+/* whether working out n can change anything */
+int has_effects(Fn *f, Node *n)
+{
+    int i;
+    if (!n || f->kind == R_PLAN) return 0;
+    switch (n->k) {
+    case E_INT: case E_REAL: case E_STR: case E_BOOL: case E_NOTHING: case E_THIS: case E_HELD: return 0;
+    case E_NEWL: return 1;
+    case E_NAME: case E_CALL: {
+        Node *c = n->k == E_CALL ? n->a : n;
+        if (c->k == E_NAME) {
+            Sym *y = lookup(f, c->name, NULL);
+            if (y && y->k == SY_LOCAL && y->rslot == -1 && n->k == E_CALL) return 1;
+            if (!y && ((f->cls && f->cls->kind != 'M' && find_method(f->cls, c->name)) || routine_effects(c->name))) return 1;
+        } else if (c->k == E_BASE) return 1;
+        else if (c->k == E_FIELD ? method_name(c->name) || has_effects(f, c->a) : has_effects(f, c)) return 1;
+        break;
+    }
+    case E_FIELD: if (method_name(n->name)) return 1; break;
+    case E_CMDFN: if (kb_cmds[n->cmd].flags & F_IMPURE) return 1; break;
+    case E_QUANT: if (n->op == Q_MU || n->op == Q_UM) return 1; break;
+    }
+    if (n->k != E_CALL && has_effects(f, n->a)) return 1;
+    if (has_effects(f, n->b) || has_effects(f, n->c) || has_effects(f, n->d)) return 1;
+    for (i = 0; i < n->list.n; i++) if (has_effects(f, n->list.v[i])) return 1;
+    return 0;
+}
+
+/* a value nothing can change */
+static int is_fixed(Fn *f, Node *n)
+{
+    Sym *y;
+    switch (n->k) {
+    case E_INT: case E_REAL: case E_STR: case E_BOOL: case E_NOTHING: case E_HELD: return 1;
+    case E_NAME: y = lookup(f, n->name, NULL); return y && y->k == SY_CONST;
+    }
+    return 0;
+}
+
+/* whether a, worked out before b, has to be put away first */
+static int must_hold(Fn *f, Node *a, Node *b)
+{
+    return !is_fixed(f, a) && !is_fixed(f, b) && (has_effects(f, b) || has_effects(f, a));
+}
+
+static int must_hold_any(Fn *f, NodeVec *v, int i)
+{
+    int j;
+    for (j = i + 1; j < v->n; j++) if (must_hold(f, v->v[i], v->v[j])) return 1;
+    return 0;
+}
+
+/* works x out now, in the prelude, and gives the temporary that has it */
+X hold(Fn *f, X x)
+{
+    X t;
+    const char *c = x.c;
+    if (strncmp(c, "kbt", 3) == 0) {
+        for (c += 3; isdigit((unsigned char)*c); c++) ;
+        if (!*c) return x;
+    }
+    switch (x.ty->k) {
+    case TY_INT: case TY_REAL: case TY_BOOL: case TY_BITS: case TY_OBJ: case TY_ARR:
+        t = mkx(newtmp(f, x.ty), x.ty);
+        pre(f, "%s = %s;\n", t.c, x.c);
+        return t;
+    case TY_STR:
+        /* kept alive by the pool: the variable it came from may be given another */
+        t = mkx(newtmp(f, ty_str), x.ty->max ? ty_str : x.ty);
+        pre(f, "%s = kb_ts(kb_str_retain(%s));\n", t.c, x.c);
+        f->pooled = 1;
+        return t;
+    case TY_REC:
+        t = mkx(newtmp(f, x.ty), x.ty);
+        pre(f, "kbcp_%s((void *)&%s, (const void *)&(%s));\n", mangle(x.ty->cls->name), t.c, x.c);
+        t.lv = 1;
+        return t;
+    }
+    return x;
+}
+
+static Node *held_node(Node *at, X x)
+{
+    Node *n = xcalloc(1, sizeof *n);
+    X *px = xmalloc(sizeof *px);
+    *px = x;
+    n->k = E_HELD;
+    n->file = at->file;
+    n->line = at->line;
+    n->sym = px;
+    return n;
+}
+
+/* a place such as a(F(1)).b(i): the same place with every index worked out
+   already, so that it can be named again without running F again */
+Node *hold_indices(Fn *f, Node *n)
+{
+    Node *c;
+    int i;
+    if (n->k != E_CALL && n->k != E_FIELD && n->k != E_COMP) return n;
+    if (n->k == E_CALL && n->a->k == E_NAME) {
+        Sym *y = lookup(f, n->a->name, NULL);
+        if (!y || y->k == SY_CONST || (y->k == SY_LOCAL && y->rslot == -1)) return n;
+    } else if (n->k == E_CALL && !(n->a->k == E_FIELD && !method_name(n->a->name))) return n;
+    c = xcalloc(1, sizeof *c);
+    *c = *n;
+    if (c->a) c->a = hold_indices(f, n->a);
+    if (n->k == E_CALL) {
+        c->list.v = xcalloc((size_t)n->list.n + 1, sizeof *c->list.v);
+        for (i = 0; i < n->list.n; i++)
+            c->list.v[i] = is_fixed(f, n->list.v[i]) ? n->list.v[i] : held_node(n->list.v[i], hold(f, gen_expr(f, n->list.v[i])));
+    }
+    return c;
+}
+
 /* ------------------------------------------------------------------ assignment */
 
 static void check_writable(Fn *f, X lv, Node *at)
@@ -327,9 +469,11 @@ char *gen_call_args(Fn *f, Routine *r, NodeVec *args, Node *at, int first_comma)
         Type *pt = r->ptypes[i];
         X a;
         char *what = fmt("argument %d of %s", i + 1, r->name);
+        int early = must_hold_any(f, args, i);
         if (i > 0 || first_comma) bput(&b, ", ");
         if (pt->k == TY_ARR || pt->k == TY_REC || (d->byref && r->kind != R_PLAN)) {
-            a = gen_expr(f, args->v[i]);
+            a = gen_expr(f, early ? hold_indices(f, args->v[i]) : args->v[i]);
+            if (early && pt->k == TY_REC && !d->byref) a = hold(f, a);
             if (pt->k == TY_REC && !a.lv) {
                 char *tmp = newtmp(f, a.ty);
                 X tx = mkx(tmp, a.ty);
@@ -359,6 +503,7 @@ char *gen_call_args(Fn *f, Routine *r, NodeVec *args, Node *at, int first_comma)
             }
         } else {
             a = gen_expr(f, args->v[i]);
+            if (early) a = hold(f, a);
             bput(&b, conv(f, a, pt, args->v[i], what));
         }
     }
@@ -453,7 +598,16 @@ static X gen_cmdfn(Fn *f, int ci, NodeVec *args, Node *at)
     X xs[8];
     if (c->flags & F_IMPURE) note_impure(f, at, c->name);
     if (c->flags & F_LEAVE) note_leave(f, at, c->name);
-    for (i = 0; i < args->n && i < 8; i++) xs[i] = gen_expr(f, args->v[i]);
+    {
+        const char *q = c->params;
+        for (i = 0; i < args->n && i < 8; i++) {
+            int early = must_hold_any(f, args, i);
+            while (*q == '?') q++;
+            xs[i] = gen_expr(f, early && *q == 'S' ? hold_indices(f, args->v[i]) : args->v[i]);
+            if (early && *q != 'S') xs[i] = hold(f, xs[i]);
+            if (*q) q++;
+        }
+    }
     i = 0;
     for (; *p; p++) {
         char k = *p;
@@ -540,7 +694,11 @@ static int gen_special(Fn *f, const char *name, NodeVec *args, Node *at, X *out)
         }
         a = gen_expr(f, args->v[0]);
         if (a.ty->k != TY_ARR && a.ty->k != TY_ERR) error_at(at->file, at->line, "%s needs an array, found %s", name, ty_name(a.ty));
-        if (args->n == 2) d = conv(f, gen_expr(f, args->v[1]), ty_int, args->v[1], "the dimension");
+        if (args->n == 2) {
+            X dx = gen_expr(f, args->v[1]);
+            if (has_effects(f, args->v[1])) dx = hold(f, dx);
+            d = conv(f, dx, ty_int, args->v[1], "the dimension");
+        }
         if (ieq(name, "N")) *out = mkx(fmt("kb_ncomp(%s)", a.c), ty_int);
         else if (ieq(name, "UBOUND")) *out = mkx(fmt("kb_ubound(%s, %s)", a.c, d), ty_int);
         else *out = mkx(xstrdup("INT64_C(0)"), ty_int);
@@ -603,6 +761,8 @@ static X index_array(Fn *f, X a, NodeVec *idx, Node *at)
     }
     for (i = 0; i < idx->n; i++) {
         X ix = gen_expr(f, idx->v[i]);
+        /* an index that changes things may resize this very array */
+        if (has_effects(f, idx->v[i]) || must_hold_any(f, idx, i)) ix = hold(f, ix);
         bprintf(&b, ", %s", conv(f, ix, ty_int, idx->v[i], "an array index"));
     }
     r = mkx(fmt("(*(%s *)kb_at%d(%s%s))", elem_cty(a.ty->elem), idx->n, a.c, b.s), a.ty->elem);
@@ -719,6 +879,7 @@ static X gen_bin(Fn *f, Node *n)
     int op = n->op;
     if (op == KWOP(K_ANDALSO) || op == KWOP(K_ORELSE)) return gen_short_circuit(f, n);
     a = gen_expr(f, n->a);
+    if (must_hold(f, n->a, n->b)) a = hold(f, a);
     b = gen_expr(f, n->b);
     ta = a.ty; tb = b.ty;
     if (ta->k == TY_ERR || tb->k == TY_ERR) return errx();
@@ -745,6 +906,11 @@ static X gen_bin(Fn *f, Node *n)
             if (ta->k == TY_REAL || tb->k == TY_REAL)
                 return mkx(fmt("(%s %s %s)", conv(f, a, ty_real, n, "comparison"), c_cmp(op), conv(f, b, ty_real, n, "comparison")), ty_bool);
             if (ta->k == TY_BITS && tb->k == TY_BITS) return mkx(fmt("((%s) %s (%s))", a.c, c_cmp(op), b.c), ty_bool);
+            /* a 64-bit word may lie above every INTEGER: compare by value, not as a signed number */
+            if (ta->k == TY_BITS && ta->bits == 64)
+                return mkx(fmt("(kb_bwcmp(%s, %s) %s 0)", a.c, conv(f, b, ty_int, n, "comparison"), c_cmp(op)), ty_bool);
+            if (tb->k == TY_BITS && tb->bits == 64)
+                return mkx(fmt("(0 %s kb_bwcmp(%s, %s))", c_cmp(op), b.c, conv(f, a, ty_int, n, "comparison")), ty_bool);
             return mkx(fmt("(%s %s %s)", conv(f, a, ty_int, n, "comparison"), c_cmp(op), conv(f, b, ty_int, n, "comparison")), ty_bool);
         }
         if ((ta->k == TY_BOOL && tb->k == TY_BITS && tb->bits == 1) || (tb->k == TY_BOOL && ta->k == TY_BITS && ta->bits == 1))
@@ -840,9 +1006,11 @@ static char *elem_eq(Type *t, const char *a, const char *b)
 
 static X gen_in(Fn *f, Node *n)
 {
-    X x = gen_expr(f, n->a), a = gen_expr(f, n->b);
+    X x = gen_expr(f, n->a), a;
     char *t, *xv;
     int id = ++f->tmpn;
+    if (must_hold(f, n->a, n->b)) x = hold(f, x);
+    a = gen_expr(f, n->b);
     if (a.ty->k != TY_ARR || a.ty->rank != 1) { if (a.ty->k != TY_ERR) error_at(n->file, n->line, "IN needs a one-dimensional array"); return errx(); }
     if (a.ty->elem->k == TY_REC) { error_at(n->file, n->line, "IN cannot compare records"); return errx(); }
     xv = conv(f, x, a.ty->elem, n->a, "IN");
@@ -1002,7 +1170,10 @@ static X gen_call(Fn *f, Node *n)
         return errx();
     }
     if (cal->k == E_FIELD) {
-        X o = gen_expr(f, cal->a);
+        X o;
+        int i, busy = 0;
+        for (i = 0; i < n->list.n; i++) busy |= has_effects(f, n->list.v[i]);
+        o = gen_expr(f, busy ? hold_indices(f, cal->a) : cal->a);
         if (o.ty->k == TY_ERR) return o;
         if (o.ty->k == TY_OBJ || o.ty->k == TY_REC) {
             Class *c = o.ty->cls;
@@ -1101,6 +1272,7 @@ X gen_expr(Fn *f, Node *n)
         return field_of(f, o, fl, n);
     }
     case E_COMP: return gen_comp(f, gen_expr(f, n->a), n->ival, n);
+    case E_HELD: return *(X *)n->sym;
     case E_CALL: return gen_call(f, n);
     case E_CMDFN: return gen_cmdfn(f, n->cmd, &n->list, n);
     case E_BITSEL: {
@@ -1111,7 +1283,12 @@ X gen_expr(Fn *f, Node *n)
         if (!is_intlike(a.ty)) { error_at(n->file, n->line, "bits can be selected from INTEGER and BITS values, not %s", ty_name(a.ty)); return errx(); }
         w = a.ty->k == TY_BITS ? a.ty->bits : 64;
         if (!n->c) {
-            char *k = conv(f, gen_expr(f, n->b), ty_int, n->b, "a bit number");
+            X kx;
+            char *k;
+            if (must_hold(f, n->a, n->b)) a = hold(f, a);
+            kx = gen_expr(f, n->b);
+            if (has_effects(f, n->b)) kx = hold(f, kx);
+            k = conv(f, kx, ty_int, n->b, "a bit number");
             return mkx(fmt("kb_bitget((kb_bits)(%s), %s, %s, %d)", a.c, k, k, w), ty_bitsn(1));
         }
         if (!const_eval(n->b, &hv, f->scope) || !const_eval(n->c, &lv, f->scope) || hv.ty->k != TY_INT || lv.ty->k != TY_INT) {

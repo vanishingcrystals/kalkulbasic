@@ -303,6 +303,10 @@ From loosest to tightest:
 
 So `NOT a = b` means `NOT (a = b)`, and `-2 ^ 2` is -4.
 
+Operands, arguments and indices are worked out from left to right, and each
+variable is read where it stands: if `Bump()` adds 1 to `g` and returns it,
+`g + Bump()` with `g` at 1 is 1 + 2.
+
 ### 5.2 Arithmetic
 
 * `+ - *` on INTEGERs give an INTEGER; overflow panics (`KB-ARITH 1`).
@@ -405,6 +409,10 @@ MinMax(a, b) => (lo, hi) ' a plan's several results spread over several targets
 
 Strings, arrays and records are assigned by value. Objects (C, R and M types)
 are assigned by reference.
+
+In every form the value is worked out first, then the place it goes to. In
+`a(i) = Load()` the routine may even resize `a`. The place of `+=` and the
+others is worked out once: `a(Pick()) += 1` calls `Pick` one time.
 
 ### 6.2 Guarded statements
 

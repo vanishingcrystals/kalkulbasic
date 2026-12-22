@@ -95,6 +95,8 @@ static inline kb_bits kb_bshl(kb_bits a, kb_int n) { return (n < 0 || n > 63) ? 
 static inline kb_bits kb_bshr(kb_bits a, kb_int n) { return (n < 0 || n > 63) ? 0 : a >> n; }
 kb_bits kb_bitget(kb_bits v, kb_int hi, kb_int lo, int width);
 kb_bits kb_bitput(kb_bits v, kb_int hi, kb_int lo, kb_bits x, int width);
+/* an unsigned 64-bit word against an INTEGER, by value: -1, 0 or 1 */
+static inline int kb_bwcmp(kb_bits w, kb_int i) { if (i < 0) return 1; return w < (kb_bits)i ? -1 : w > (kb_bits)i; }
 kb_int  kb_cint(kb_real r);
 kb_int  kb_floor(kb_real r);
 kb_int  kb_fix(kb_real r);
