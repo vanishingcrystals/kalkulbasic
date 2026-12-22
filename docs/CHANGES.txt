@@ -1,6 +1,13 @@
 kalkulBASIC release notes
 =========================
 
+Version 0.1.3
+
+Fixes
+- an array of records that hold an array themselves can be copied and grown
+  with REDIM PRESERVE; the inner arrays were freed twice and the program
+  crashed
+
 Version 0.1.2
 
 Fixes

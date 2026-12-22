@@ -15,7 +15,7 @@
 #include <stdint.h>
 #include <stdarg.h>
 
-#define KBC_VERSION "0.1.2"
+#define KBC_VERSION "0.1.3"
 
 typedef int64_t kint;
 

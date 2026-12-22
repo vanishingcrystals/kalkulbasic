@@ -492,18 +492,25 @@ void kb_arr_release(kb_arr *a)
     free(a);
 }
 
+/* puts src over an element that is already there */
+static void kb_elem_over(const kb_etype *et, char *dst, const char *src)
+{
+    if (!et->copy) { memcpy(dst, src, et->size); return; }
+    if (et->release) et->release(dst);
+    memset(dst, 0, et->size);        /* or a record would let go of its arrays again */
+    et->copy(dst, src);
+}
+
 kb_arr *kb_arr_copy(kb_arr *a)
 {
     kb_arr *r;
     kb_int i;
     if (!a) return NULL;
     r = kb_arr_new(a->et, a->rank, a->dim[0], a->dim[1], a->dim[2], a->dim[3]);
-    if (a->et->copy) {
-        if (a->et->release)
-            for (i = 0; i < r->count; i++) a->et->release(r->data + i * a->et->size);
+    if (a->et->copy)
         for (i = 0; i < a->count; i++)
-            a->et->copy(r->data + i * a->et->size, a->data + i * a->et->size);
-    } else
+            kb_elem_over(a->et, r->data + i * a->et->size, a->data + i * a->et->size);
+    else
         memcpy(r->data, a->data, (size_t)a->count * a->et->size);
     return r;
 }
@@ -532,11 +539,7 @@ void kb_arr_redim(kb_arr **pa, const kb_etype *et, int rank, kb_int d0, kb_int d
         if (old->rank != 1 || rank != 1)
             kb_panic("KB-ARRAY", 3, "REDIM PRESERVE works on one-dimensional arrays only");
         m = old->count < n->count ? old->count : n->count;
-        for (i = 0; i < m; i++) {
-            char *d = n->data + i * et->size, *s = old->data + i * et->size;
-            if (et->copy) { if (et->release) et->release(d); et->copy(d, s); }
-            else memcpy(d, s, et->size);
-        }
+        for (i = 0; i < m; i++) kb_elem_over(et, n->data + i * et->size, old->data + i * et->size);
     }
     kb_arr_release(old);
     *pa = n;
@@ -596,7 +599,7 @@ kb_arr *kb_arr_push(kb_arr *a, const void *elem)
     if (!nd) kb_panic("KB-MEM", 9, "out of memory");
     a->data = nd;
     slot = a->data + a->count * a->et->size;
-    if (a->et->copy) a->et->copy(slot, elem);
+    if (a->et->copy) { memset(slot, 0, a->et->size); a->et->copy(slot, elem); }
     else memcpy(slot, elem, a->et->size);
     a->count++;
     a->dim[0]++;

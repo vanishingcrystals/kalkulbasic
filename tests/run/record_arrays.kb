@@ -1,0 +1,80 @@
+' Records that hold arrays, strings and further records: copied, grown,
+' handed over, returned.
+
+TYPE TInner
+    n(2) AS INTEGER
+    s AS STRING
+END TYPE
+
+TYPE TBox
+    name AS STRING
+    v AS REAL
+    e(3) AS INTEGER
+    in0 AS TInner
+END TYPE
+
+FUNCTION Box(k AS INTEGER) AS TBox
+    DIM b AS TBox, i AS INTEGER
+    b.name = "box " + STR$(k)
+    b.v = k / 4
+    FOR i = 0 TO 3
+        b.e(i) = k * 10 + i
+    NEXT
+    b.in0.n(1) = k
+    b.in0.s = "in " + STR$(k)
+    RETURN b
+END FUNCTION
+
+FUNCTION Show(b AS TBox) AS STRING
+    RETURN b.name + "/" + STR$(b.v) + "/" + STR$(b.e(3)) + "/" + STR$(b.in0.n(1)) + "/" + b.in0.s
+END FUNCTION
+
+' changes its own copy only
+FUNCTION Spoil(b AS TBox) AS INTEGER
+    b.e(3) = -1
+    b.name = "spoilt"
+    b.in0.n(1) = -1
+    RETURN b.e(3)
+END FUNCTION
+
+SUB Fill(BYREF b AS TBox, k AS INTEGER)
+    b = Box(k)
+    b.e(3) = b.e(3) + 1000
+END SUB
+
+DIM a() AS TBox, b() AS TBox, g(1, 2) AS TBox, h(1, 2) AS TBox, one AS TBox, i AS INTEGER, k AS INTEGER, sum AS INTEGER
+
+REDIM a(1)
+a(0) = Box(0)
+a(1) = Box(1)
+FOR k = 2 TO 40
+    REDIM PRESERVE a(k)
+    a(k) = Box(k)
+    b = a
+    b(k).e(3) = 0
+    b(0).in0.s = "gone"
+    IF a(k).e(3) <> 10 * k + 3 ORELSE a(0).in0.s <> "in 0" THEN PRINT "shared at "; k
+NEXT
+FOR i = 0 TO UBOUND(a)
+    sum = sum + a(i).e(3) + a(i).in0.n(1)
+NEXT
+PRINT UBOUND(a); " "; sum; " "; Show(a(40))
+
+REDIM PRESERVE a(2)
+PRINT UBOUND(a); " "; Show(a(2))
+REDIM PRESERVE a(4)
+PRINT Show(a(1)); " ["; a(4).name; "] "; a(4).e(3)
+
+g(1, 2) = Box(12)
+h = g
+h(1, 2).e(3) = 5
+PRINT Show(g(1, 2)); " "; h(1, 2).e(3)
+
+one = a(2)
+PRINT Spoil(one); " "; Show(one)
+Fill one, 9
+Fill a(2), 7
+PRINT Show(one); " "; Show(a(2))
+one = one
+a(1) = a(1)
+PRINT Show(one); " "; Show(a(1))
