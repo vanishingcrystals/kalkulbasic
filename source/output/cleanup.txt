@@ -1,0 +1,14 @@
+small:
+  [small constructed]
+  small: sum of squares = 30
+  [small destroyed]
+large:
+  [large constructed]
+  [large destroyed]
+  trapped KErrOverflow (-9)
+no name:
+  [ destroyed]
+  trapped KErrArgument
+heap balanced
+found zuse
+LEAVEIFERROR gave KErrNotFound

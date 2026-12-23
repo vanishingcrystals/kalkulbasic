@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Download kalkülBASIC and Plankton</title>
+<meta name=description content="Plankton 1.0.2 for Windows with kbc 0.1.3 included, and the kalkülBASIC compiler as source for any system with a C99 compiler.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/download.html">
+<meta property=og:title content="Download kalkülBASIC and Plankton">
+<meta property=og:description content="Plankton 1.0.2 for Windows with kbc 0.1.3 included, and the kalkülBASIC compiler as source for any system with a C99 compiler.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="home">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d aria-current=page><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<main id=content>
+<div class=sheet>
+<div class="t top"><h1>Download</h1></div>
+
+<h2 class=g>Windows</h2>
+<div class=t>
+<p><a class=button href="https://github.com/vanishingcrystals/plankton/releases/download/v1.0.2/plankton-1.0.2-setup.exe">Plankton 1.0.2 installer</a></p>
+<p>4.02 MB. Plankton comes with kbc 0.1.3, the Tiny C Compiler and GDB, and needs 64-bit Windows 10 or later.</p>
+<p>The same files are in <a href="https://github.com/vanishingcrystals/plankton/releases/download/v1.0.2/plankton-1.0.2.zip">plankton-1.0.2.zip</a> (4.99 MB), without an installer. Unzip it anywhere and run <code>plankton.exe</code>.</p>
+<p>To use kbc by itself from a command prompt, in the Plankton folder:</p>
+<pre tabindex=0>bin\kbc -cc tcc\tcc.exe -run examples\basics\hello.kb</pre>
+</div>
+
+<h2 class=g id=build>Everything else</h2>
+<div class=t>
+<p>kbc is one C99 program with no dependencies. It uses the same C compiler again to build your programs: gcc, clang, MinGW-w64 or TinyCC.</p>
+<pre tabindex=0>git clone https://github.com/vanishingcrystals/kalkulbasic
+cd kalkulbasic
+make
+bin/kbc -run examples/zuse/plans.kb</pre>
+<p><code>make install</code> copies kbc to <code>/usr/local/bin</code>, and <code>make test</code> runs the tests. There is a <code>CMakeLists.txt</code> as well, and <code>build.bat</code> for Windows without make.</p>
+<div class=table><table class=defs><tbody>
+<tr><td><a href="https://github.com/vanishingcrystals/kalkulbasic/archive/refs/tags/v0.1.3.tar.gz">kalkulbasic 0.1.3, tar.gz</a></td><td>source of the compiler, the runtime, the manual and the examples</td></tr>
+<tr><td><a href="https://github.com/vanishingcrystals/kalkulbasic/archive/refs/tags/v0.1.3.zip">kalkulbasic 0.1.3, zip</a></td><td>the same</td></tr>
+<tr><td><a href="https://github.com/vanishingcrystals/plankton/archive/refs/tags/v1.0.2.zip">plankton 1.0.2, zip</a></td><td>source of Plankton, for FreeBASIC 1.10</td></tr>
+</tbody></table></div>
+</div>
+
+<h2 class=g>Using kbc</h2>
+<div class=t>
+<div class=table><table class=defs><tbody>
+<tr><td><code>kbc prog.kb</code></td><td>build <code>prog</code>, or <code>prog.exe</code> on Windows</td></tr>
+<tr><td><code>kbc -run prog.kb</code></td><td>build it and run it</td></tr>
+<tr><td><code>kbc -check prog.kb</code></td><td>look for mistakes only; needs no C compiler</td></tr>
+<tr><td><code>kbc -zeilen prog.kb</code></td><td>show ZUSE blocks as single lines</td></tr>
+<tr><td><code>kbc -target win64 prog.kb</code></td><td>build a Windows program elsewhere, with MinGW-w64</td></tr>
+<tr><td><code>kbc -help</code></td><td>all the options</td></tr>
+</tbody></table></div>
+</div>
+
+<h2 class=g>If something is wrong</h2>
+<div class=t>
+<p>Report it on GitHub, for <a href="https://github.com/vanishingcrystals/kalkulbasic/issues">the language and kbc</a> or for <a href="https://github.com/vanishingcrystals/plankton/issues">Plankton</a>. A short program that shows the problem helps most.</p>
+</div>
+
+<h2 class=g>Changes</h2>
+<div class="t changes">
+<p>Plankton 1.0.2, 1.0.1 and 1.0.0 come with kbc 0.1.3, 0.1.2 and 0.1.1.</p>
+<h3 id="v0.1.3">kbc 0.1.3</h3><p>Fixes</p><ul><li>an array of records that hold an array themselves can be copied and grown with REDIM PRESERVE; the inner arrays were freed twice and the program crashed</li></ul><h3 id="v0.1.2">kbc 0.1.2</h3><p>Fixes</p><ul><li>an index that calls a function returning a record, or uses a quantifier, is ready before the store it belongs to (a(F(i).n) = x stored in a(0))</li><li>a(F()) += x calls F once</li><li>the value of an assignment is worked out before its place, so a call in the value may resize the array the value goes into</li><li>operands, arguments and indices are worked out from left to right with every C compiler; the order used to be the C compiler's</li><li>a 64-bit word with its top bit set compares with an INTEGER by its value (it compared as a negative number)</li><li>a one-line IF no longer takes the ELSE of a block IF on a later line</li><li>CINT is exact above 2^52 and gives 0 for 0.49999999999999994; it added 0.5 first, which could round once more</li></ul><h3 id="v0.1.1">kbc 0.1.1</h3><p>Compiler</p><ul><li>-modules: one C file per source file, objects kept between builds, only changed files recompiled; kbc says how many were compiled and how many were up to date</li><li>#line directives in the generated C, so gdb steps through the .kb source (-g); TinyCC gets -gdwarf, which gdb on Windows can read</li><li>KB_REPORT: when set, a panic or an uncaught leave is also written to that file as "file(line) panic: message", for editors that run the program in its own console window</li><li>-keywords writes a shorter header line</li></ul><p>Examples</p><ul><li>new folder examples/objects: cleanup, metronome, notes</li></ul><h3 id="v0.1.0">kbc 0.1.0</h3><p>First release.</p><p>Language</p><ul><li>statements: DIM, DIM SHARED, CONST, IF/ELSEIF, SELECT CASE, FOR/NEXT, WHILE/WEND, DO/LOOP, SUB, FUNCTION, TYPE with methods, BYREF</li><li>other spellings accepted: REPEAT/UNTIL, ENDIF, ENDWHILE, ENDFUNCTION, type suffixes $ # %</li><li>Plankalkul: PLAN with V/Z/R values, =&gt; assignment, guarded statements (-&gt;), W and W0 to W5 loops, FIN n, ALL ANY COUNT THE HAT HATHAT MU UM, N(), BIT/BITS(n)/S0/S1.n, &amp;Z literals, ZUSE blocks, [:spec] annotations</li><li>errors and objects: LEAVE, LEAVEIFERROR, TRAP, TRAPD, PUSHL, POP, POPANDDESTROY, NEWL, NEWLC, DELETE, T/C/R/M types, TBUF(n), _LIT, PANIC, ASSERT, HEAP MARK/MARKEND, CActive with RunL/DoCancel/RunError, SCHEDULER START/STOP</li><li>naming rules checked by the compiler (T C R M K E i, the L and LC suffixes)</li><li>Unicode spellings for =&gt; -&gt; * &lt;&gt; &lt;= &gt;= NOT AND OR IN ALL ANY MU</li></ul><p>Commands</p><ul><li>strings, numbers, console with SYNC frame buffer, files, memblocks (including bit access), see docs/COMMANDS.md</li></ul><p>Compiler</p><ul><li>kbc generates C99 and builds with gcc, clang, MinGW-w64 or TinyCC</li><li>the runtime is embedded in kbc</li><li>-run, -check, -emit-c, -target, -zeilen, -keywords</li><li>diagnostics in the form file.kb(12) error: message</li></ul>
+</div>
+</div>
+
+</main>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

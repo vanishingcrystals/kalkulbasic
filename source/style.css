@@ -1,0 +1,198 @@
+/* The colours are Plankton's own, from its three colour sets. */
+@font-face { font-family: "Routed Gothic Wide"; src: url(fonts/routed-gothic-wide.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Routed Gothic"; src: url(fonts/routed-gothic.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Kalkul Signs"; src: url(fonts/kalkul-signs.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Heros; src: url(fonts/texgyreheros-regular.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Heros; font-weight: 700; src: url(fonts/texgyreheros-bold.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: Heros; font-style: italic; src: url(fonts/texgyreheros-italic.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Courier Prime"; src: url(fonts/courier-prime-regular.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Courier Prime"; font-weight: 700; src: url(fonts/courier-prime-bold.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Kalkul Signs Mono"; src: url(fonts/kalkul-signs-mono.woff2) format("woff2"); font-display: swap }
+@font-face { font-family: "Kalkul Signs Mono"; font-weight: 700; src: url(fonts/kalkul-signs-mono-bold.woff2) format("woff2"); font-display: swap }
+
+:root {
+  --panel: #e6eef3; --ink: #0b2e44; --petrol: #0e6a96; --deep: #0e4c72;
+  --silver: #c0c0c0; --hot: #a80000; --blue: #0000aa; --teal: #00aaaa; --white: #fff;
+  --draft: "Kalkul Signs", "Routed Gothic Wide", "Trebuchet MS", sans-serif;
+  --label: "Kalkul Signs", "Routed Gothic", "Trebuchet MS", sans-serif;
+  --text: Heros, Helvetica, Arial, sans-serif;
+  --mono: "Courier Prime", "Kalkul Signs Mono", "Courier New", monospace;
+  --gutter: 14rem; --rule: 4px; --pad: 2.25rem;
+}
+* { box-sizing: border-box }
+html { background: var(--panel); color: var(--ink); font: 106.25%/1.55 var(--text); scroll-padding-top: 4rem; -webkit-text-size-adjust: 100% }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column }
+p, ul, pre, .table, figure { margin: 0 0 1.1rem }
+a { color: var(--petrol); text-underline-offset: .18em; text-decoration-thickness: 1px }
+a:hover { color: var(--hot) }
+:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px }
+img { display: block; max-width: 100%; height: auto }
+code, pre, textarea { font-family: var(--mono) }
+code { font-size: 1.02em; line-height: 1 }
+pre code { line-height: inherit }
+i { font-style: normal }
+[hidden] { display: none !important }
+
+/* menu and key line */
+.menu { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; background: var(--silver); padding: 0 1rem; font: 1rem/1 var(--mono) }
+.menu a { color: #000; text-decoration: none; padding: .7rem .75rem .55rem }
+.menu b { color: var(--hot); font-weight: 400 }
+.menu a:hover, .menu a[aria-current] { background: var(--petrol); color: var(--white) }
+.menu a:hover b, .menu a[aria-current] b { color: inherit }
+.menu a:focus-visible { outline-offset: -3px }
+.menu .out { margin-left: auto }
+.skip { position: absolute; left: -99rem }
+.skip:focus { left: 1rem; top: 3.2rem; z-index: 9; background: var(--white); padding: .5rem 1rem }
+.keys { margin-top: auto; background: linear-gradient(#1b7fae, var(--deep) 1.2rem); color: var(--white); padding: 1rem 1.75rem .9rem; display: flex; flex-wrap: wrap; gap: .3rem 2.5rem; font-size: .9rem }
+.keys p { margin: 0 }
+.keys a { color: inherit }
+.heart { font-family: "Kalkul Signs" }
+
+/* one rule down the page, labels to its left, as in Zuse's rows */
+.sheet { display: grid; grid-template-columns: var(--gutter) minmax(0, 1fr); max-width: 79rem; width: 100%; margin: 0 auto; padding: 0 1.75rem 0 1rem }
+.t { grid-column: 2; border-left: var(--rule) solid var(--ink); padding: 0 0 0 var(--pad) }
+.g { grid-column: 1; margin: 0; padding-right: 1.25rem; text-align: right }
+.t > p, .t > div > p { max-width: 41rem }
+.top { padding-top: 4.5rem }
+h1, h2, h3, h4 { font-weight: 400; line-height: 1.15; text-wrap: balance }
+h1 { overflow-wrap: anywhere; font: 400 clamp(2.3rem, 5.6vw, 4.1rem)/1.05 var(--draft); margin: 0 0 1.4rem -.05em }
+h2 { font: 400 1.75rem/1.15 var(--label) }
+h3 { font: 400 1.3rem/1.2 var(--label) }
+.lead { font-size: 1.3rem; line-height: 1.45; max-width: 38rem !important }
+
+/* the front page */
+.formula { --f: clamp(2.6rem, 9vw, 8.1rem); display: grid; grid-template-columns: repeat(7, calc(var(--f) * 1.04)); font: 400 var(--f)/1 var(--draft); padding-top: calc(var(--f) * .55) }
+.formula span { cursor: default }
+.formula.sub { font-size: calc(var(--f) * .3); padding-top: .38em; padding-bottom: .15em }
+.formula.sub span { padding-left: .2em }
+.row { font: 400 calc(clamp(2.6rem, 9vw, 8.1rem) * .3)/1 var(--draft); padding-top: .38em }
+.hot { color: var(--hot) }
+.under { padding-top: 2.6rem }
+.linear { font-size: clamp(.92rem, 2.1vw, 1.3rem); max-width: none !important; overflow-x: auto; white-space: nowrap }
+.home h2.g, .ide-page h2.g { padding-top: 5rem }
+.home h2.g + .t, .ide-page h2.g + .t { padding-top: 5.2rem }
+.last .t, .sheet > .t:last-child { padding-bottom: 5rem }
+.pair { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 0 2.5rem; align-items: start }
+.pair pre { margin-top: .3rem }
+
+.button { display: inline-block; background: #00aa00; color: #000; font: 1.06rem/1 var(--mono); text-decoration: none; padding: .85rem 1.3rem .65rem; box-shadow: .55rem .55rem 0 #10203066; margin-bottom: .7rem }
+.button:hover { color: #000; background: #55ff55 }
+.button:active { transform: translate(.55rem, .55rem); box-shadow: none }
+.button:focus-visible { outline-offset: 0 }
+.band .button { box-shadow: .55rem .55rem 0 #0006 }
+
+.band { background: linear-gradient(var(--deep), #1874a0); color: var(--white) }
+.before { padding-bottom: 5rem }
+.band .t { border-color: var(--white) }
+.band a:not(.button) { color: inherit }
+.home .band + .sheet h2.g { padding-top: 4rem }
+.home .band + .sheet .t { padding-top: 4.2rem }
+.shot, .crop { display: block; margin: 1.6rem 1rem 2.4rem 0; box-shadow: 16px 16px 0 #10203059; width: fit-content; max-width: calc(100% - 1rem) }
+.splash { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 2rem; padding-top: 4.5rem }
+.ide-page .band .t:last-child { padding-top: 1rem; padding-bottom: 4rem }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem }
+figcaption { font: 1.15rem/1.4 var(--label); padding-top: .4rem }
+
+/* code: Daylight colours on white; what programs say: the message window */
+pre { background: var(--white); color: #000; padding: .95rem 1.1rem .75rem; overflow-x: auto; font-size: .96rem; line-height: 1.36; tab-size: 4 }
+pre.says { background: var(--teal); }
+pre + pre.says { margin-top: -1.1rem }
+.k { color: #7f0055; font-weight: 700 } .c { color: #0000c0 } .t0, i.t { color: #005a32; font-weight: 700 }
+.e { color: #7a007a } .z { color: #b00000 } .n { color: #7f6000 } .s { color: #2a00ff } .r { color: #3f7f5f; font-style: normal } .p { color: #7f0055 } .f { color: #0000c0 }
+i.t { border: 0; padding: 0 }
+.home .pair pre { font-size: .9rem }
+
+/* the edit window */
+.ide { max-width: 60rem; margin: 1.6rem 1rem 1rem 0; box-shadow: 16px 16px 0 #10203059; font: 1rem/1.36 var(--mono); color: #000 }
+.ide button { font: inherit; border: 0; border-radius: 0; background: #9dbbcd; color: #103850; padding: .42rem .7rem .22rem; cursor: pointer }
+.ide button[aria-pressed=true] { background: var(--white); color: #0a2a40; font-weight: 700 }
+.ide .tabs { display: flex; flex-wrap: wrap; gap: .5rem; background: #c8dce8; padding: .35rem .6rem 0 }
+.edit { background: var(--blue); padding: .7rem .6rem .6rem }
+.frame { border-top: 6px double var(--white); height: 6px; margin: .35rem 0 .2rem; text-align: center }
+.frame .name { position: relative; top: -.95rem; background: var(--blue); color: var(--white); padding: 0 .6rem }
+.scroll { display: grid; grid-template-columns: auto minmax(0, 1fr); max-height: 26rem; overflow: auto; border: 6px double var(--white); border-top: 0; padding-top: .5rem }
+.ide pre { margin: 0; padding: 0; font: inherit; background: none }
+.ide .nums { background: #000088; color: #8c8cd8; text-align: right; padding: 0 .7rem 0 1.3rem; overflow: visible; user-select: none; position: relative }
+.nums b { color: #ff7b5c; position: absolute; left: .4rem }
+.area { position: relative; overflow-x: auto; overflow-y: hidden; padding-left: .6rem }
+.ide .paint { color: #ffff55; width: max-content; min-width: 100%; overflow: visible; padding-right: 2rem }
+.area textarea { position: absolute; inset: 0 0 0 .6rem; min-width: 100%; width: 60rem; height: 100%; border: 0; margin: 0; padding: 0; resize: none; overflow: hidden; background: none; color: transparent; caret-color: #ffff55; font: inherit; white-space: pre; outline: 0 }
+.edit:focus-within .frame, .edit:focus-within .scroll { border-color: #55ffff }
+.area textarea::selection { background: #aaaaaa99 }
+.paint .k, .paint .p { color: var(--white) } .paint .c { color: #55ffff } .paint i.t { color: #55ff55; font-weight: 400 } .paint .e { color: #ff55ff }
+.paint .z { color: #ff7b5c } .paint .n { color: #ffb060 } .paint .s { color: #d2d2d2 } .paint .r { color: #9c9cd6 } .paint .f { color: #ffffb4 }
+.paint u { text-decoration: underline wavy #ff5555; text-underline-offset: .22em }
+.outp { background: var(--teal); padding: .35rem 0 0 }
+.outp .tabs { background: none; padding: 0 .6rem }
+.ide .pane { padding: .7rem 1.1rem .8rem; min-height: 11.5rem; max-height: 20rem; overflow: auto }
+.ide .pane button { display: block; width: 100%; text-align: left; background: none; color: #5a0000; padding: 0 0 .15rem; white-space: pre-wrap }
+.ide .pane button:hover { text-decoration: underline }
+.status { background: var(--silver); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 2rem; padding: .42rem .9rem .2rem }
+
+/* manual, commands, examples, help */
+.side { grid-column: 1; position: sticky; top: 2.5rem; align-self: start; max-height: calc(100vh - 2.5rem); overflow-y: auto; padding: 2.6rem 1.25rem 2rem .25rem; font-size: .92rem; line-height: 1.35; scrollbar-width: thin; scrollbar-color: var(--petrol) transparent }
+.side ul { list-style: none; padding: 0; margin: 0 0 1.4rem }
+.side a { display: block; color: var(--ink); text-decoration: none; padding: .22rem 0 .22rem .45rem; margin-left: -.45rem }
+.side a:hover { color: var(--hot) }
+.side a[aria-current] { background: var(--petrol); color: var(--white) }
+.side li:has(.n) a { padding-left: 2.3rem; text-indent: -1.85rem }
+.side .n { display: inline-block; width: 1.85rem; text-indent: 0; color: inherit }
+.side summary { font: 1.2rem/1.2 var(--label); margin-bottom: .45rem; cursor: pointer }
+.side label { font: 1.2rem/1.2 var(--label) }
+.side input { width: 100%; font: 1rem/1.2 var(--mono); margin: .4rem 0 1.6rem; padding: .5rem .5rem .35rem; border: 0; border-radius: 0; background: var(--blue); color: #ffff55; caret-color: #ffff55 }
+.names { font-family: var(--mono) }
+.doc main { grid-column: 2; border-left: var(--rule) solid var(--ink); padding: 3.6rem 0 5rem var(--pad); min-width: 0 }
+.doc main > p, .doc main > ul, .doc .cmd > p, .doc .cmd > ul, .doc .group > p { max-width: 43rem }
+.doc main > pre, .doc .cmd pre { max-width: 52rem }
+.doc h1 { font-size: clamp(2rem, 4.6vw, 3.1rem) }
+.doc h2 { font-size: 2.1rem; margin: 4.2rem 0 1rem }
+.doc h3 { font-size: 1.45rem; margin: 2.6rem 0 .7rem }
+.doc h4 { font: 400 1.2rem/1.2 var(--label) }
+h2 .n, h3 .n { color: var(--petrol); margin-right: .35em }
+.cmd { border-top: 2px solid #9dbbcd; padding-top: 1.5rem; margin: 2rem 0 0; max-width: 52rem }
+.cmd h3 { margin: 0 0 .8rem; font: 700 1.25rem/1.2 var(--mono) }
+.cmd p, .cmd ul { margin-bottom: .8rem }
+.table { overflow-x: auto }
+table { border-collapse: collapse; font-size: .96rem }
+th { text-align: left; font: 1.15rem/1.2 var(--label) }
+th, td { padding: .42rem 1.6rem .32rem 0; vertical-align: top; border-bottom: 1px solid #9dbbcd }
+thead th { border-bottom: 2px solid var(--ink) }
+td:last-child, th:last-child { padding-right: 0 }
+.defs td:first-child { white-space: nowrap }
+.changes h3 { margin: 2rem 0 .6rem }
+.changes ul { max-width: 43rem; padding-left: 1.2rem }
+
+@media (max-width: 62rem) {
+  :root { --gutter: 9.5rem; --pad: 1.6rem }
+  .home h2.g, .ide-page h2.g { font-size: 1.4rem }
+  .menu .out { margin-left: 0 }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .doc .sheet { display: block; padding: 0 1.25rem }
+  .doc main { border: 0; padding: 1.5rem 0 4rem }
+  .side { position: static; max-height: none; padding: 1.4rem 0 0; border-bottom: var(--rule) solid var(--ink) }
+  .side .names { display: flex; flex-wrap: wrap; gap: 0 1.4rem }
+  .side .books { display: flex; flex-wrap: wrap; gap: .3rem 1.6rem }
+}
+@media (max-width: 44rem) {
+  html { font-size: 100% }
+  :root { --gutter: 2.1rem; --pad: 1rem }
+  .menu { padding: 0 .3rem; font-size: .94rem }
+  .menu a { padding: .55rem .5rem .4rem }
+  .sheet { padding: 0 1rem 0 .4rem }
+  .g { padding-right: .55rem }
+  .top, .splash { padding-top: 2.6rem }
+  .formula { --f: 11.4vw }
+  .row { font-size: calc(11.4vw * .38) }
+  .formula.sub { font-size: calc(var(--f) * .38) }
+  .home h2.g, .ide-page h2.g { grid-column: 2; text-align: left; font-size: 1.7rem; border-left: var(--rule) solid var(--ink); padding: 3.2rem 0 0 var(--pad) !important }
+  .band h2.g { border-color: var(--white) !important }
+  .home h2.g + .t, .ide-page h2.g + .t { padding-top: .8rem !important }
+  .splash { grid-template-columns: 1fr }
+  .splash img { width: 9rem }
+  .two { grid-template-columns: 1fr }
+  .shot, .crop, .ide { box-shadow: 8px 8px 0 #10203059; margin-right: .5rem; max-width: calc(100% - .5rem) }
+  .ide { font-size: .86rem }
+  .defs td:first-child { white-space: normal }
+  .area textarea { font-size: inherit }
+}
+@media print { .menu, .side, .keys { display: none } .sheet { display: block } }

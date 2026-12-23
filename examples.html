@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>kalkülBASIC example programs</title>
+<meta name=description content="The example programs that come with kalkülBASIC, with their output.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/examples.html">
+<meta property=og:title content="kalkülBASIC example programs">
+<meta property=og:description content="The example programs that come with kalkülBASIC, with their output.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e aria-current=page><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><details open><summary>zuse</summary><ul class=names><li><a href="#plans">plans</a></li><li><a href="#zeilen">zeilen</a></li><li><a href="#bits">bits</a></li><li><a href="#readings">readings</a></li><li><a href="#springer">springer</a></li></ul></details><details open><summary>basics</summary><ul class=names><li><a href="#hello">hello</a></li><li><a href="#shapes">shapes</a></li><li><a href="#sieve">sieve</a></li></ul></details><details open><summary>objects</summary><ul class=names><li><a href="#cleanup">cleanup</a></li><li><a href="#metronome">metronome</a></li><li><a href="#notes">notes</a></li></ul></details><details open><summary>console</summary><ul class=names><li><a href="#stars">stars</a></li><li><a href="#keys">keys</a></li></ul></details></aside>
+<main id=content>
+<h1>Example programs</h1><p>These come with kbc and with Plankton, in the <code>examples</code> folder. The output under each one is what the program printed.</p><h2 id="plans">plans.kb</h2><p>Five plans: the larger of two values, both at once, the greatest common divisor, a factorial with a counted W loop, and a plan that calls another.</p><pre tabindex=0><i class=r>' plans.kb - a few of Zuse's plans</i>
+
+<i class=r>' the first example in Zuse's manuscript: the larger of two values</i>
+<i class=k>PLAN</i> Max(<i class=z>V0</i> a <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> b <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    a =&gt; <i class=z>R0</i>
+    <i class=z>R0</i> &lt; b -&gt; b =&gt; <i class=z>R0</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PLAN</i> MinMax(<i class=z>V0</i> <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; (<i class=z>R0</i> lo <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>R1</i> hi <i class=k>AS</i> <i class=t>INTEGER</i>)
+    <i class=z>V0</i> =&gt; lo
+    <i class=z>V1</i> =&gt; hi
+    <i class=z>V0</i> &gt; <i class=z>V1</i> -&gt; <i class=z>V1</i> =&gt; lo
+    <i class=z>V0</i> &gt; <i class=z>V1</i> -&gt; <i class=z>V0</i> =&gt; hi
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=r>' W keeps going while any guard fires</i>
+<i class=k>PLAN</i> Gcd(<i class=z>V0</i> <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=z>V0</i> =&gt; <i class=z>Z0</i>
+    <i class=z>V1</i> =&gt; <i class=z>Z1</i>
+    <i class=k>W</i>
+        <i class=z>Z0</i> &gt; <i class=z>Z1</i> -&gt; <i class=z>Z0</i> - <i class=z>Z1</i> =&gt; <i class=z>Z0</i>
+        <i class=z>Z1</i> &gt; <i class=z>Z0</i> -&gt; <i class=z>Z1</i> - <i class=z>Z0</i> =&gt; <i class=z>Z1</i>
+    <i class=k>END</i> <i class=k>W</i>
+    <i class=z>Z0</i> =&gt; <i class=z>R0</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PLAN</i> Factorial(<i class=z>V0</i> n <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=n>1</i> =&gt; <i class=z>R0</i>
+    <i class=k>W1</i>(n) =&gt; k
+        <i class=z>R0</i> * (k + <i class=n>1</i>) =&gt; <i class=z>R0</i>
+    <i class=k>END</i> <i class=k>W</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PLAN</i> Max3(<i class=z>V0</i> <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V2</i> <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    Max(Max(<i class=z>V0</i>, <i class=z>V1</i>), <i class=z>V2</i>) =&gt; <i class=z>R0</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PRINT</i> <i class=s>"Max(3, 9)        "</i>; Max(<i class=n>3</i>, <i class=n>9</i>)
+<i class=k>PRINT</i> <i class=s>"Max3(4, 11, 7)   "</i>; Max3(<i class=n>4</i>, <i class=n>11</i>, <i class=n>7</i>)
+
+<i class=k>DIM</i> lo <i class=k>AS</i> <i class=t>INTEGER</i>, hi <i class=k>AS</i> <i class=t>INTEGER</i>
+MinMax(<i class=n>42</i>, <i class=n>17</i>) =&gt; (lo, hi)
+<i class=k>PRINT</i> <i class=s>"MinMax(42, 17)   "</i>; lo; <i class=s>" "</i>; hi
+<i class=k>PRINT</i> <i class=s>"MinMax(8, 3).1   "</i>; MinMax(<i class=n>8</i>, <i class=n>3</i>).<i class=n>1</i>
+<i class=k>PRINT</i> <i class=s>"Gcd(1071, 462)   "</i>; Gcd(<i class=n>1071</i>, <i class=n>462</i>)
+<i class=k>PRINT</i> <i class=s>"Factorial(10)    "</i>; Factorial(<i class=n>10</i>)
+
+<i class=k>PRINT</i> <i class=s>"W2(4):"</i>;
+<i class=k>W2</i>(<i class=n>4</i>)
+    <i class=k>PRINT</i> <i class=s>" "</i>; i;
+<i class=k>END</i> <i class=k>W</i>
+<i class=k>PRINT</i>
+<i class=k>PRINT</i> <i class=s>"W5(3, -2):"</i>;
+<i class=k>W5</i>(<i class=n>3</i>, -<i class=n>2</i>) =&gt; pos
+    <i class=k>PRINT</i> <i class=s>" "</i>; pos;
+<i class=k>END</i> <i class=k>W</i>
+<i class=k>PRINT</i></pre><pre class=says tabindex=0 aria-label="Output of plans.kb">Max(3, 9)        9
+Max3(4, 11, 7)   11
+MinMax(42, 17)   17 42
+MinMax(8, 3).1   8
+Gcd(1071, 462)   21
+Factorial(10)    3628800
+W2(4): 3 2 1 0
+W5(3, -2): 3 2 1 0 -1</pre><h2 id="zeilen">zeilen.kb</h2><p>The same plan in Zuse's two-dimensional layout and in one line.</p><pre tabindex=0><i class=r>' zeilen.kb - plans in Zuse's two-dimensional layout</i>
+<i class=r>'   kbc -zeilen examples/zuse/zeilen.kb   prints the linear form</i>
+
+<i class=k>PLAN</i> Max8(<i class=z>V0</i>[:<i class=n>8.0</i>], <i class=z>V1</i>[:<i class=n>8.0</i>]) =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]
+<i class=k>    ZUSE</i>
+<i class=z>       </i><i class=o>|</i> <i class=z>V</i> =&gt; <i class=z>R</i>
+<i class=z>     V </i><i class=o>|</i><i class=z> 0    0</i>
+<i class=z>     S </i><i class=o>|</i><i class=z> 1.8  1.8</i>
+<i class=z>       </i><i class=o>|</i> <i class=z>R</i> &lt; <i class=z>V</i> -&gt; <i class=z>V</i> =&gt; <i class=z>R</i>
+<i class=z>     V </i><i class=o>|</i><i class=z> 0   1    1    0</i>
+<i class=z>     S </i><i class=o>|</i><i class=z> 1.8 1.8  1.8  1.8</i>
+<i class=k>    END ZUSE</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PLAN</i> Total(<i class=z>V0</i> <i class=k>AS</i> <i class=n>5</i> × <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=n>0</i> =&gt; <i class=z>R0</i>
+    <i class=k>W1</i>(<i class=k>N</i>(<i class=z>V0</i>))
+<i class=k>        ZUSE</i>
+<i class=z>           </i><i class=o>|</i> <i class=z>R</i> + <i class=z>V</i> =&gt; <i class=z>R</i>
+<i class=z>         V </i><i class=o>|</i><i class=z> 0   0    0</i>
+<i class=z>         K </i><i class=o>|</i><i class=z>     i</i>
+<i class=k>        END ZUSE</i>
+    <i class=k>END</i> <i class=k>W</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=r>' the same Max in the linear notation of Rojas et al.</i>
+<i class=k>PLAN</i> Max8Linear(<i class=z>V0</i>[:<i class=n>8.0</i>], <i class=z>V1</i>[:<i class=n>8.0</i>]) =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]
+    <i class=z>V0</i>[:<i class=n>8.0</i>] =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]
+    <i class=z>R0</i>[:<i class=n>8.0</i>] &lt; <i class=z>V1</i>[:<i class=n>8.0</i>] -&gt; <i class=z>V1</i>[:<i class=n>8.0</i>] =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>PRINT</i> <i class=s>"Max8(17, 200)      "</i>; Max8(<i class=n>17</i>, <i class=n>200</i>)
+<i class=k>PRINT</i> <i class=s>"Max8Linear(90, 3)  "</i>; Max8Linear(<i class=n>90</i>, <i class=n>3</i>)
+<i class=k>PRINT</i> <i class=s>"Max8(300, 1)       "</i>; Max8(<i class=n>300</i>, <i class=n>1</i>); <i class=s>"   (300 is 44 in 8 bits)"</i>
+
+<i class=k>DIM</i> v <i class=k>AS</i> <i class=n>5</i> × <i class=t>INTEGER</i>
+v(<i class=n>0</i>) = <i class=n>3</i> : v(<i class=n>1</i>) = <i class=n>1</i> : v(<i class=n>2</i>) = <i class=n>4</i> : v(<i class=n>3</i>) = <i class=n>1</i> : v(<i class=n>4</i>) = <i class=n>5</i>
+<i class=k>PRINT</i> <i class=s>"Total              "</i>; Total(v)</pre><pre class=says tabindex=0 aria-label="Output of zeilen.kb">Max8(17, 200)      200
+Max8Linear(90, 3)  90
+Max8(300, 1)       44   (300 is 44 in 8 bits)
+Total              14</pre><h2 id="bits">bits.kb</h2><p>Words of n bits that wrap around, Zuse's way of writing binary with L and 0, and reading or setting single bits.</p><pre tabindex=0><i class=r>' bits.kb - BIT, BITS(n) and bit selection</i>
+
+<i class=k>DIM</i> counter <i class=k>AS</i> <i class=t>S1.8</i> = <i class=n>250</i>
+<i class=k>FOR</i> k = <i class=n>1</i> <i class=k>TO</i> <i class=n>10</i>
+    counter + <i class=n>1</i> =&gt; counter
+<i class=k>NEXT</i>
+<i class=k>PRINT</i> <i class=s>"8-bit counter, 250 + 10 = "</i>; counter
+
+<i class=r>' Zuse wrote binary with L and 0</i>
+<i class=k>DIM</i> piece <i class=k>AS</i> <i class=t>BITS</i>(<i class=n>4</i>) = <i class=n>&amp;ZL0L0</i>
+<i class=k>PRINT</i> <i class=s>"&amp;ZL0L0 = "</i>; piece; <i class=s>" = "</i>; <i class=c>ZUSE</i>(piece, <i class=n>4</i>); <i class=s>" = "</i>; <i class=c>BIN</i>(piece, <i class=n>4</i>); <i class=s>" = &amp;H"</i>; <i class=c>HEX</i>(piece)
+
+<i class=k>DIM</i> word <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=n>&amp;HC3</i>
+<i class=k>PRINT</i> <i class=s>"word        "</i>; <i class=c>BIN</i>(word, <i class=n>8</i>)
+<i class=k>PRINT</i> <i class=s>"word{7..4}  "</i>; <i class=c>BIN</i>(word{<i class=n>7</i>..<i class=n>4</i>}, <i class=n>4</i>)
+<i class=k>PRINT</i> <i class=s>"word{0}     "</i>; word{<i class=n>0</i>}
+<i class=n>&amp;ZLL0L</i> =&gt; word{<i class=n>3</i>..<i class=n>0</i>}
+<i class=n>1</i> =&gt; word{<i class=n>5</i>}
+<i class=k>PRINT</i> <i class=s>"edited      "</i>; <i class=c>BIN</i>(word, <i class=n>8</i>)
+
+<i class=k>DIM</i> a <i class=k>AS</i> <i class=t>BITS</i>(<i class=n>8</i>) = <i class=n>&amp;B11001100</i>
+<i class=k>DIM</i> b <i class=k>AS</i> <i class=t>BITS</i>(<i class=n>8</i>) = <i class=n>&amp;B10101010</i>
+<i class=k>PRINT</i> <i class=s>"AND "</i>; <i class=c>BIN</i>(a <i class=k>AND</i> b, <i class=n>8</i>); <i class=s>"  OR "</i>; <i class=c>BIN</i>(a <i class=k>OR</i> b, <i class=n>8</i>); <i class=s>"  XOR "</i>; <i class=c>BIN</i>(a <i class=k>XOR</i> b, <i class=n>8</i>); <i class=s>"  NOT a "</i>; <i class=c>BIN</i>(<i class=k>NOT</i> a, <i class=n>8</i>)
+<i class=k>PRINT</i> <i class=s>"a SHL 2 = "</i>; <i class=c>BIN</i>(a <i class=k>SHL</i> <i class=n>2</i>, <i class=n>8</i>); <i class=s>", POPCOUNT(a) = "</i>; <i class=c>POPCOUNT</i>(a)
+
+<i class=k>DIM</i> board <i class=k>AS</i> <i class=n>8</i> × <i class=n>8</i> × <i class=t>BIT</i>
+<i class=k>FOR</i> r = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+    <i class=k>FOR</i> c = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+        board(r, c) = (r + c) <i class=k>MOD</i> <i class=n>2</i>
+    <i class=k>NEXT</i>
+<i class=k>NEXT</i>
+<i class=k>FOR</i> r = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+    <i class=k>FOR</i> c = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+        <i class=k>IF</i> board(r, c) <i class=k>THEN</i> <i class=k>PRINT</i> <i class=s>"#"</i>; <i class=k>ELSE</i> <i class=k>PRINT</i> <i class=s>"."</i>;
+    <i class=k>NEXT</i>
+    <i class=k>PRINT</i>
+<i class=k>NEXT</i>
+
+<i class=c>MAKE MEMBLOCK</i> <i class=n>1</i>, <i class=n>4</i>
+<i class=c>WRITE MEMBLOCK BITS</i> <i class=n>1</i>, <i class=n>3</i>, <i class=n>5</i>, <i class=n>&amp;B10111</i>
+<i class=k>PRINT</i> <i class=s>"byte 0 = "</i>; <i class=c>BIN</i>(<i class=c>MEMBLOCK BYTE</i>(<i class=n>1</i>, <i class=n>0</i>), <i class=n>8</i>); <i class=s>", bits 3..7 = "</i>; <i class=c>BIN</i>(<i class=c>MEMBLOCK BITS</i>(<i class=n>1</i>, <i class=n>3</i>, <i class=n>5</i>), <i class=n>5</i>)
+<i class=c>DELETE MEMBLOCK</i> <i class=n>1</i></pre><pre class=says tabindex=0 aria-label="Output of bits.kb">8-bit counter, 250 + 10 = 4
+&amp;ZL0L0 = 10 = L0L0 = 1010 = &amp;HA
+word        11000011
+word{7..4}  1100
+word{0}     1
+edited      11101101
+AND 10001000  OR 11101110  XOR 01100110  NOT a 00110011
+a SHL 2 = 00110000, POPCOUNT(a) = 4
+.#.#.#.#
+#.#.#.#.
+.#.#.#.#
+#.#.#.#.
+.#.#.#.#
+#.#.#.#.
+.#.#.#.#
+#.#.#.#.
+byte 0 = 10111000, bits 3..7 = 10111</pre><h2 id="readings">readings.kb</h2><p>The quantifiers: whether all or any elements meet a condition, how many do, which one does, and which ones do.</p><pre tabindex=0><i class=r>' readings.kb - the quantifiers</i>
+
+<i class=k>DIM</i> readings <i class=k>AS</i> <i class=n>10</i> × <i class=t>INTEGER</i>
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=n>9</i>
+    readings(k) = (k * <i class=n>37</i> + <i class=n>11</i>) <i class=k>MOD</i> <i class=n>23</i>
+<i class=k>NEXT</i>
+<i class=k>PRINT</i> <i class=s>"readings:"</i>;
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=n>9</i>
+    <i class=k>PRINT</i> <i class=s>" "</i>; readings(k);
+<i class=k>NEXT</i>
+<i class=k>PRINT</i>
+
+<i class=k>PRINT</i> <i class=s>"all below 23?    "</i>; <i class=k>ALL</i>(r <i class=k>IN</i> readings : r &lt; <i class=n>23</i>)
+<i class=k>PRINT</i> <i class=s>"any zero?        "</i>; <i class=k>∃</i>(r <i class=k>∈</i> readings : r = <i class=n>0</i>)
+<i class=k>PRINT</i> <i class=s>"even ones        "</i>; <i class=k>COUNT</i>(r <i class=k>IN</i> readings : r <i class=k>MOD</i> <i class=n>2</i> = <i class=n>0</i>)
+<i class=k>PRINT</i> <i class=s>"the one over 21  "</i>; <i class=k>THE</i>(r <i class=k>IN</i> readings : r &gt; <i class=n>21</i>)
+<i class=k>PRINT</i> <i class=s>"7 among them?    "</i>; <i class=n>7</i> <i class=k>IN</i> readings
+
+<i class=k>DIM</i> odd() <i class=k>AS</i> <i class=t>INTEGER</i>
+odd = <i class=k>HAT</i>(r <i class=k>IN</i> readings : r <i class=k>MOD</i> <i class=n>2</i> = <i class=n>1</i>)
+<i class=k>PRINT</i> <i class=s>"odd ("</i>; <i class=k>N</i>(odd); <i class=s>"):"</i>;
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=k>UBOUND</i>(odd)
+    <i class=k>PRINT</i> <i class=s>" "</i>; odd(k);
+<i class=k>NEXT</i>
+<i class=k>PRINT</i>
+
+<i class=k>PRINT</i> <i class=s>"over 10:"</i>;
+<i class=k>W</i>
+    µ(r <i class=k>IN</i> readings : r &gt; <i class=n>10</i>) =&gt; <i class=z>Z0</i>
+    <i class=k>PRINT</i> <i class=s>" "</i>; <i class=z>Z0</i>;
+<i class=k>END</i> <i class=k>W</i>
+<i class=k>PRINT</i>
+<i class=k>PRINT</i> <i class=s>"backwards:"</i>;
+<i class=k>W</i>
+    <i class=k>UM</i>(r <i class=k>IN</i> readings : r &gt; <i class=n>10</i>) =&gt; <i class=z>Z1</i>
+    <i class=k>PRINT</i> <i class=s>" "</i>; <i class=z>Z1</i>;
+<i class=k>END</i> <i class=k>W</i>
+<i class=k>PRINT</i>
+
+<i class=k>PLAN</i> Sorted(<i class=z>V0</i> <i class=k>AS</i> <i class=n>10</i> × <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>BOOLEAN</i>
+    <i class=k>TRUE</i> =&gt; <i class=z>R0</i>
+    <i class=k>W1</i>(<i class=k>N</i>(<i class=z>V0</i>) - <i class=n>1</i>)
+        <i class=z>V0</i>(i) &gt; <i class=z>V0</i>(i + <i class=n>1</i>) -&gt; <i class=k>FALSE</i> =&gt; <i class=z>R0</i>
+    <i class=k>END</i> <i class=k>W</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+<i class=k>PRINT</i> <i class=s>"sorted?          "</i>; Sorted(readings)
+
+<i class=k>DIM</i> words(<i class=n>4</i>) <i class=k>AS</i> <i class=t>STRING</i>
+words(<i class=n>0</i>) = <i class=s>"Plan"</i> : words(<i class=n>1</i>) = <i class=s>"Kalkül"</i> : words(<i class=n>2</i>) = <i class=s>"Plan"</i> : words(<i class=n>3</i>) = <i class=s>"Zuse"</i> : words(<i class=n>4</i>) = <i class=s>"Z3"</i>
+<i class=k>DIM</i> uniq() <i class=k>AS</i> <i class=t>STRING</i>
+uniq = <i class=k>HAT</i>(w <i class=k>IN</i> words : <i class=c>LEN</i>(w) &gt; <i class=n>2</i>)
+<i class=k>PRINT</i> <i class=s>"distinct words:"</i>;
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=k>UBOUND</i>(uniq)
+    <i class=k>PRINT</i> <i class=s>" "</i>; uniq(k);
+<i class=k>NEXT</i>
+<i class=k>PRINT</i></pre><pre class=says tabindex=0 aria-label="Output of readings.kb">readings: 11 2 16 7 21 12 3 17 8 22
+all below 23?    true
+any zero?        false
+even ones        5
+the one over 21  22
+7 among them?    true
+odd (5): 11 7 21 3 17
+over 10: 11 16 21 12 17 22
+backwards: 22 17 12 21 16 11
+sorted?          false
+distinct words: Plan Kalkül Zuse</pre><h2 id="springer">springer.kb</h2><p>Where a knight can go, from the condition in Zuse's chess notes of 1941 and 1942.</p><pre tabindex=0><i class=r>' springer.kb - knight moves after Zuse's chess notes (1941-42)</i>
+<i class=r>'</i>
+<i class=r>' Zuse's condition for a knight (Springer) move, ZIA-0367 p.10, as</i>
+<i class=r>' transcribed in Zaneham's zuse-chess-1942:</i>
+<i class=r>'     Δx = ±1 ∧ Δy = ±2  ∨  Δx = ±2 ∧ Δy = ±1</i>
+<i class=r>' The square numbering and piece codes are mine, not Zuse's.</i>
+
+<i class=k>CONST</i> <i class=e>KKnight</i> = <i class=n>&amp;ZL0L</i>
+
+<i class=r>' squares 0..63, file = sq MOD 8, rank = sq \ 8</i>
+<i class=k>PLAN</i> Spr(<i class=z>V0</i> von <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> nach <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; <i class=z>R0</i> <i class=k>AS</i> <i class=t>BOOLEAN</i>
+    <i class=c>ABS</i>(nach <i class=k>MOD</i> <i class=n>8</i> - von <i class=k>MOD</i> <i class=n>8</i>) =&gt; <i class=z>Z0</i>
+    <i class=c>ABS</i>(nach \ <i class=n>8</i> - von \ <i class=n>8</i>) =&gt; <i class=z>Z1</i>
+    (<i class=z>Z0</i> = <i class=n>1</i> <i class=k>∧</i> <i class=z>Z1</i> = <i class=n>2</i>) <i class=k>∨</i> (<i class=z>Z0</i> = <i class=n>2</i> <i class=k>∧</i> <i class=z>Z1</i> = <i class=n>1</i>) =&gt; <i class=z>R0</i>
+<i class=k>END</i> <i class=k>PLAN</i>
+
+<i class=k>FUNCTION</i> SquareName(aSq <i class=k>AS</i> <i class=t>INTEGER</i>) <i class=k>AS</i> <i class=t>STRING</i>
+    <i class=k>RETURN</i> <i class=c>CHR</i>(<i class=c>ASC</i>(<i class=s>"a"</i>) + aSq <i class=k>MOD</i> <i class=n>8</i>) &amp; <i class=c>STR</i>(aSq \ <i class=n>8</i> + <i class=n>1</i>)
+<i class=k>END</i> <i class=k>FUNCTION</i>
+
+<i class=k>DIM</i> squares <i class=k>AS</i> <i class=n>64</i> × <i class=t>INTEGER</i>
+<i class=k>FOR</i> s = <i class=n>0</i> <i class=k>TO</i> <i class=n>63</i>
+    squares(s) = s
+<i class=k>NEXT</i>
+
+<i class=k>DIM</i> board <i class=k>AS</i> <i class=n>8</i> × <i class=n>8</i> × <i class=t>BITS</i>(<i class=n>4</i>)
+<i class=k>DIM</i> from <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=n>6</i>                    <i class=r>' g1</i>
+board(from \ <i class=n>8</i>, from <i class=k>MOD</i> <i class=n>8</i>) = <i class=e>KKnight</i>
+
+<i class=k>DIM</i> targets() <i class=k>AS</i> <i class=t>INTEGER</i>
+targets = <i class=k>HAT</i>(t <i class=k>IN</i> squares : Spr(from, t))
+<i class=k>PRINT</i> <i class=s>"knight on "</i>; SquareName(from); <i class=s>" reaches "</i>; <i class=k>N</i>(targets); <i class=s>" squares:"</i>;
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=k>UBOUND</i>(targets)
+    <i class=k>PRINT</i> <i class=s>" "</i>; SquareName(targets(k));
+<i class=k>NEXT</i>
+<i class=k>PRINT</i>
+
+<i class=k>FOR</i> r = <i class=n>7</i> <i class=k>TO</i> <i class=n>0</i> <i class=k>STEP</i> -<i class=n>1</i>
+    <i class=k>PRINT</i> r + <i class=n>1</i>; <i class=s>" "</i>;
+    <i class=k>FOR</i> c = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+        <i class=k>DIM</i> sq <i class=k>AS</i> <i class=t>INTEGER</i> = r * <i class=n>8</i> + c
+        <i class=k>IF</i> board(r, c) = <i class=e>KKnight</i> <i class=k>THEN</i>
+            <i class=k>PRINT</i> <i class=s>" S"</i>;
+        <i class=k>ELSEIF</i> sq <i class=k>IN</i> targets <i class=k>THEN</i>
+            <i class=k>PRINT</i> <i class=s>" *"</i>;
+        <i class=k>ELSE</i>
+            <i class=k>PRINT</i> <i class=s>" ."</i>;
+        <i class=k>END</i> <i class=k>IF</i>
+    <i class=k>NEXT</i>
+    <i class=k>PRINT</i>
+<i class=k>NEXT</i>
+<i class=k>PRINT</i> <i class=s>"   a b c d e f g h"</i>
+<i class=k>PRINT</i>
+
+<i class=k>PRINT</i> <i class=s>"moves from each square"</i>
+<i class=k>FOR</i> r = <i class=n>7</i> <i class=k>TO</i> <i class=n>0</i> <i class=k>STEP</i> -<i class=n>1</i>
+    <i class=k>PRINT</i> r + <i class=n>1</i>; <i class=s>" "</i>;
+    <i class=k>FOR</i> c = <i class=n>0</i> <i class=k>TO</i> <i class=n>7</i>
+        <i class=k>DIM</i> here <i class=k>AS</i> <i class=t>INTEGER</i> = r * <i class=n>8</i> + c
+        <i class=k>PRINT</i> <i class=s>" "</i>; <i class=k>COUNT</i>(t <i class=k>IN</i> squares : Spr(here, t));
+    <i class=k>NEXT</i>
+    <i class=k>PRINT</i>
+<i class=k>NEXT</i>
+<i class=k>PRINT</i> <i class=s>"   a b c d e f g h"</i></pre><pre class=says tabindex=0 aria-label="Output of springer.kb">knight on g1 reaches 3 squares: e2 f3 h3
+8  . . . . . . . .
+7  . . . . . . . .
+6  . . . . . . . .
+5  . . . . . . . .
+4  . . . . . . . .
+3  . . . . . * . *
+2  . . . . * . . .
+1  . . . . . . S .
+   a b c d e f g h
+
+moves from each square
+8  2 3 4 4 4 4 3 2
+7  3 4 6 6 6 6 4 3
+6  4 6 8 8 8 8 6 4
+5  4 6 8 8 8 8 6 4
+4  4 6 8 8 8 8 6 4
+3  4 6 8 8 8 8 6 4
+2  3 4 6 6 6 6 4 3
+1  2 3 4 4 4 4 3 2
+   a b c d e f g h</pre><h2 id="hello">hello.kb</h2><p>The first program.</p><pre tabindex=0><i class=r>' hello.kb</i>
+<i class=r>'   kbc -run examples/basics/hello.kb</i>
+
+<i class=k>PRINT</i> <i class=s>"Hello from kalkülBASIC on "</i>; <i class=c>PLATFORM</i>()
+
+<i class=k>DIM</i> answer <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=n>6</i>
+answer * <i class=n>7</i> =&gt; answer            <i class=r>' Zuse's way round: value first, then where it goes</i>
+<i class=k>PRINT</i> <i class=s>"answer:"</i>, answer
+
+<i class=k>FOR</i> i = <i class=n>1</i> <i class=k>TO</i> <i class=n>5</i>
+    <i class=k>PRINT</i> i; <i class=s>" "</i>;
+<i class=k>NEXT</i>
+<i class=k>PRINT</i></pre><pre class=says tabindex=0 aria-label="Output of hello.kb">Hello from kalkülBASIC on linux
+answer:       42
+1 2 3 4 5</pre><h2 id="shapes">shapes.kb</h2><p>The four kinds of type side by side: a T record that copies, C objects with a base class, an M interface and an R handle.</p><pre tabindex=0><i class=r>' shapes.kb - T, C, R and M types side by side</i>
+
+<i class=k>ENUM</i> <i class=t>TKind</i>
+    <i class=e>ECircle</i>
+    <i class=e>ESquare</i>
+<i class=k>END</i> <i class=k>ENUM</i>
+
+<i class=k>TYPE</i> <i class=t>TPoint</i>
+    x <i class=k>AS</i> <i class=t>REAL</i>
+    y <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>FUNCTION</i> Describe() <i class=k>AS</i> <i class=t>STRING</i>
+        <i class=k>RETURN</i> <i class=s>"("</i> &amp; x &amp; <i class=s>", "</i> &amp; y &amp; <i class=s>")"</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>MShape</i>
+    <i class=k>DECLARE</i> <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>DECLARE</i> <i class=k>FUNCTION</i> Label() <i class=k>AS</i> <i class=t>STRING</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>CShape</i> <i class=k>EXTENDS</i> <i class=t>CBase</i> <i class=k>IMPLEMENTS</i> <i class=t>MShape</i>
+    <i class=f>iAt</i> <i class=k>AS</i> <i class=t>TPoint</i>
+    <i class=f>iKind</i> <i class=k>AS</i> <i class=t>TKind</i>
+    <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+        <i class=k>RETURN</i> <i class=n>0</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+    <i class=k>FUNCTION</i> Label() <i class=k>AS</i> <i class=t>STRING</i>
+        <i class=k>RETURN</i> <i class=s>"shape at "</i> &amp; <i class=f>iAt</i>.Describe()
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>CCircle</i> <i class=k>EXTENDS</i> <i class=t>CShape</i>
+    <i class=f>iRadius</i> <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>SUB</i> ConstructL(aAt <i class=k>AS</i> <i class=t>TPoint</i>, aRadius <i class=k>AS</i> <i class=t>REAL</i>)
+        aRadius &lt;= <i class=n>0</i> -&gt; <i class=k>LEAVE</i> <i class=e>KErrArgument</i>
+        <i class=f>iAt</i> = aAt
+        <i class=f>iRadius</i> = aRadius
+        <i class=f>iKind</i> = <i class=e>ECircle</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+        <i class=k>RETURN</i> <i class=e>KPi</i> * <i class=f>iRadius</i> ^ <i class=n>2</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+    <i class=k>FUNCTION</i> Label() <i class=k>AS</i> <i class=t>STRING</i>
+        <i class=k>RETURN</i> <i class=s>"circle r="</i> &amp; <i class=f>iRadius</i> &amp; <i class=s>", "</i> &amp; <i class=k>BASE</i>.Label()
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>CSquare</i> <i class=k>EXTENDS</i> <i class=t>CShape</i>
+    <i class=f>iSide</i> <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>SUB</i> ConstructL(aAt <i class=k>AS</i> <i class=t>TPoint</i>, aSide <i class=k>AS</i> <i class=t>REAL</i>)
+        <i class=f>iAt</i> = aAt
+        <i class=f>iSide</i> = aSide
+        <i class=f>iKind</i> = <i class=e>ESquare</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+        <i class=k>RETURN</i> <i class=f>iSide</i> * <i class=f>iSide</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>RCounter</i>
+    <i class=f>iCount</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>SUB</i> Add()
+        <i class=f>iCount</i> += <i class=n>1</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> Close()
+        <i class=k>PRINT</i> <i class=s>"counter closed at "</i>; <i class=f>iCount</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>SUB</i> Report(aShape <i class=k>AS</i> <i class=t>MShape</i>, <i class=k>BYREF</i> aCounter <i class=k>AS</i> <i class=t>RCounter</i>)
+    aCounter.Add()
+    <i class=k>PRINT</i> aShape.Label(); <i class=s>": area "</i>; <i class=c>CINT</i>(aShape.Area() * <i class=n>100</i>) / <i class=n>100</i>
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=k>DIM</i> p <i class=k>AS</i> <i class=t>TPoint</i>
+p.x = <i class=n>1</i> : p.y = <i class=n>2</i>
+<i class=k>DIM</i> q <i class=k>AS</i> <i class=t>TPoint</i> = p             <i class=r>' T types copy</i>
+q.x = <i class=n>10</i>
+<i class=k>PRINT</i> <i class=s>"p = "</i>; p.Describe(); <i class=s>", q = "</i>; q.Describe()
+
+<i class=k>DIM</i> counter <i class=k>AS</i> <i class=t>RCounter</i>
+<i class=k>DIM</i> shapes(<i class=n>1</i>) <i class=k>AS</i> <i class=t>CShape</i>
+shapes(<i class=n>0</i>) = <i class=k>NEWL</i> <i class=t>CCircle</i>(p, <i class=n>1.5</i>)
+shapes(<i class=n>1</i>) = <i class=k>NEWL</i> <i class=t>CSquare</i>(q, <i class=n>3</i>)
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=n>1</i>
+    Report(shapes(k), counter)
+<i class=k>NEXT</i>
+
+<i class=k>TRAPD</i> err
+    <i class=k>DIM</i> bad <i class=k>AS</i> <i class=t>CCircle</i> = <i class=k>NEWL</i> <i class=t>CCircle</i>(p, -<i class=n>1</i>)
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"circle with radius -1: "</i>; <i class=c>ERRTEXT</i>(err)
+
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=n>1</i>
+    <i class=k>DELETE</i> shapes(k)
+<i class=k>NEXT</i>
+counter.Close()</pre><pre class=says tabindex=0 aria-label="Output of shapes.kb">p = (1, 2), q = (10, 2)
+circle r=1.5, shape at (1, 2): area 7.07
+shape at (10, 2): area 9
+circle with radius -1: KErrArgument
+counter closed at 2</pre><h2 id="sieve">sieve.kb</h2><p>The sieve of Eratosthenes up to ten million, with bounds and overflow checks on. The time is from one run and depends on the machine.</p><pre tabindex=0><i class=r>' sieve.kb - Eratosthenes, mostly to see how fast the generated code is</i>
+<i class=r>' (bounds and overflow checks stay on; try kbc -nolines as well)</i>
+
+<i class=k>CONST</i> <i class=e>KLimit</i> = <i class=n>10000000</i>
+<i class=k>DIM</i> composite(<i class=e>KLimit</i>) <i class=k>AS</i> <i class=t>BIT</i>
+<i class=k>DIM</i> primes <i class=k>AS</i> <i class=t>INTEGER</i>
+<i class=k>DIM</i> t0 <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>TIMER</i>()
+
+<i class=k>FOR</i> p = <i class=n>2</i> <i class=k>TO</i> <i class=e>KLimit</i>
+    <i class=k>IF</i> composite(p) = <i class=n>0</i> <i class=k>THEN</i>
+        primes += <i class=n>1</i>
+        <i class=k>FOR</i> m = p * p <i class=k>TO</i> <i class=e>KLimit</i> <i class=k>STEP</i> p
+            composite(m) = <i class=n>1</i>
+        <i class=k>NEXT</i>
+    <i class=k>END</i> <i class=k>IF</i>
+<i class=k>NEXT</i>
+
+<i class=k>PRINT</i> primes; <i class=s>" primes up to "</i>; <i class=e>KLimit</i>; <i class=s>" in "</i>; <i class=c>TIMER</i>() - t0; <i class=s>" ms"</i></pre><pre class=says tabindex=0 aria-label="Output of sieve.kb">664579 primes up to 10000000 in 76 ms</pre><h2 id="cleanup">cleanup.kb</h2><p>An error halfway through building an object, and the cleanup stack putting everything back.</p><pre tabindex=0><i class=r>' cleanup.kb - leaves, TRAP and the cleanup stack</i>
+
+<i class=k>TYPE</i> <i class=t>CBuffer</i> <i class=k>EXTENDS</i> <i class=t>CBase</i>
+    <i class=f>iName</i> <i class=k>AS</i> <i class=t>TBUF</i>(<i class=n>12</i>)
+    <i class=f>iData</i>(<i class=n>7</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=f>iUsed</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+
+    <i class=k>SUB</i> ConstructL(aName <i class=k>AS</i> <i class=t>STRING</i>)
+        <i class=c>LEN</i>(aName) = <i class=n>0</i> -&gt; <i class=k>LEAVE</i> <i class=e>KErrArgument</i>
+        <i class=f>iName</i> = aName
+        <i class=k>PRINT</i> <i class=s>"  ["</i>; <i class=f>iName</i>; <i class=s>" constructed]"</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>SUB</i> AppendL(aValue <i class=k>AS</i> <i class=t>INTEGER</i>)
+        <i class=f>iUsed</i> &gt; <i class=k>UBOUND</i>(<i class=f>iData</i>) -&gt; <i class=k>LEAVE</i> <i class=e>KErrOverflow</i>
+        <i class=f>iData</i>(<i class=f>iUsed</i>) = aValue
+        <i class=f>iUsed</i> += <i class=n>1</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>FUNCTION</i> Sum() <i class=k>AS</i> <i class=t>INTEGER</i>
+        <i class=k>DIM</i> s <i class=k>AS</i> <i class=t>INTEGER</i>
+        <i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=f>iUsed</i> - <i class=n>1</i>
+            s += <i class=f>iData</i>(k)
+        <i class=k>NEXT</i>
+        <i class=k>RETURN</i> s
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+
+    <i class=k>DESTRUCTOR</i>
+        <i class=k>PRINT</i> <i class=s>"  ["</i>; <i class=f>iName</i>; <i class=s>" destroyed]"</i>
+    <i class=k>END</i> <i class=k>DESTRUCTOR</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=r>' returns the buffer still on the cleanup stack</i>
+<i class=k>FUNCTION</i> NewFilledLC(aName <i class=k>AS</i> <i class=t>STRING</i>, aCount <i class=k>AS</i> <i class=t>INTEGER</i>) <i class=k>AS</i> <i class=t>CBuffer</i>
+    <i class=k>DIM</i> b <i class=k>AS</i> <i class=t>CBuffer</i> = <i class=k>NEWLC</i> <i class=t>CBuffer</i>(aName)
+    <i class=k>FOR</i> k = <i class=n>1</i> <i class=k>TO</i> aCount
+        b.AppendL(k * k)
+    <i class=k>NEXT</i>
+    <i class=k>RETURN</i> b
+<i class=k>END</i> <i class=k>FUNCTION</i>
+
+<i class=k>SUB</i> ReportL(aName <i class=k>AS</i> <i class=t>STRING</i>, aCount <i class=k>AS</i> <i class=t>INTEGER</i>)
+    <i class=k>DIM</i> b <i class=k>AS</i> <i class=t>CBuffer</i> = NewFilledLC(aName, aCount)
+    <i class=k>PRINT</i> <i class=s>"  "</i>; aName; <i class=s>": sum of squares = "</i>; b.Sum()
+    <i class=k>POPANDDESTROY</i>
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=c>HEAP MARK</i>
+<i class=k>PRINT</i> <i class=s>"small:"</i>
+ReportL(<i class=s>"small"</i>, <i class=n>4</i>)
+
+<i class=k>PRINT</i> <i class=s>"large:"</i>
+<i class=k>TRAPD</i> err
+    ReportL(<i class=s>"large"</i>, <i class=n>20</i>)               <i class=r>' AppendL leaves on the ninth value</i>
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"  trapped "</i>; <i class=c>ERRTEXT</i>(err); <i class=s>" ("</i>; err; <i class=s>")"</i>
+
+<i class=k>PRINT</i> <i class=s>"no name:"</i>
+<i class=k>TRAP</i> err
+    ReportL(<i class=s>""</i>, <i class=n>1</i>)                     <i class=r>' ConstructL leaves</i>
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"  trapped "</i>; <i class=c>ERRTEXT</i>(err)
+
+<i class=c>HEAP MARKEND</i>                           <i class=r>' nothing left behind</i>
+<i class=k>PRINT</i> <i class=s>"heap balanced"</i>
+
+<i class=k>FUNCTION</i> Lookup(aKey <i class=k>AS</i> <i class=t>STRING</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>IF</i> aKey = <i class=s>"zuse"</i> <i class=k>THEN</i> <i class=k>RETURN</i> <i class=n>1941</i>
+    <i class=k>RETURN</i> <i class=e>KErrNotFound</i>
+<i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>TRAP</i> err
+    <i class=k>LEAVEIFERROR</i> Lookup(<i class=s>"zuse"</i>)
+    <i class=k>PRINT</i> <i class=s>"found zuse"</i>
+    <i class=k>LEAVEIFERROR</i> Lookup(<i class=s>"babbage"</i>)
+    <i class=k>PRINT</i> <i class=s>"not reached"</i>
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"LEAVEIFERROR gave "</i>; <i class=c>ERRTEXT</i>(err)</pre><pre class=says tabindex=0 aria-label="Output of cleanup.kb">small:
+  [small constructed]
+  small: sum of squares = 30
+  [small destroyed]
+large:
+  [large constructed]
+  [large destroyed]
+  trapped KErrOverflow (-9)
+no name:
+  [ destroyed]
+  trapped KErrArgument
+heap balanced
+found zuse
+LEAVEIFERROR gave KErrNotFound</pre><h2 id="metronome">metronome.kb</h2><p>Two active objects sharing one scheduler, one of which fails and carries on.</p><pre tabindex=0><i class=r>' metronome.kb - two active objects sharing one scheduler</i>
+
+<i class=k>DIM</i> <i class=k>SHARED</i> gFinished <i class=k>AS</i> <i class=t>INTEGER</i>
+
+<i class=k>TYPE</i> <i class=t>CMetronome</i> <i class=k>EXTENDS</i> <i class=t>CActive</i>(<i class=e>KPriorityStandard</i>)
+    <i class=f>iName</i> <i class=k>AS</i> <i class=t>STRING</i>
+    <i class=f>iPeriod</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=f>iBeats</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=f>iLimit</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+
+    <i class=k>SUB</i> ConstructL(aName <i class=k>AS</i> <i class=t>STRING</i>, aPeriod <i class=k>AS</i> <i class=t>INTEGER</i>, aLimit <i class=k>AS</i> <i class=t>INTEGER</i>)
+        <i class=f>iName</i> = aName
+        <i class=f>iPeriod</i> = aPeriod
+        <i class=f>iLimit</i> = aLimit
+        After(<i class=f>iPeriod</i>)
+        SetActive()
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>SUB</i> RunL()
+        <i class=f>iBeats</i> += <i class=n>1</i>
+        <i class=k>PRINT</i> <i class=f>iName</i>; <i class=s>" beat "</i>; <i class=f>iBeats</i>
+        <i class=f>iBeats</i> = <i class=n>3</i> <i class=k>AND</i> <i class=f>iName</i> = <i class=s>"slow"</i> -&gt; <i class=k>LEAVE</i> <i class=e>KErrGeneral</i>   <i class=r>' to show RunError</i>
+        <i class=k>IF</i> <i class=f>iBeats</i> &lt; <i class=f>iLimit</i> <i class=k>THEN</i>
+            After(<i class=f>iPeriod</i>)
+            SetActive()
+        <i class=k>ELSE</i>
+            <i class=k>PRINT</i> <i class=f>iName</i>; <i class=s>" finished"</i>
+            gFinished += <i class=n>1</i>
+            gFinished = <i class=n>2</i> -&gt; <i class=c>SCHEDULER STOP</i>
+        <i class=k>END</i> <i class=k>IF</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>FUNCTION</i> RunError(aError <i class=k>AS</i> <i class=t>INTEGER</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+        <i class=k>PRINT</i> <i class=f>iName</i>; <i class=s>" RunL left with "</i>; <i class=c>ERRTEXT</i>(aError); <i class=s>", carrying on"</i>
+        After(<i class=f>iPeriod</i>)
+        SetActive()
+        <i class=k>RETURN</i> <i class=e>KErrNone</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+
+    <i class=k>SUB</i> DoCancel()
+        <i class=k>PRINT</i> <i class=f>iName</i>; <i class=s>" cancelled"</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>DESTRUCTOR</i>
+        Cancel()
+    <i class=k>END</i> <i class=k>DESTRUCTOR</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>DIM</i> fast <i class=k>AS</i> <i class=t>CMetronome</i> = <i class=k>NEWL</i> <i class=t>CMetronome</i>(<i class=s>"fast"</i>, <i class=n>30</i>, <i class=n>6</i>)
+<i class=k>DIM</i> slow <i class=k>AS</i> <i class=t>CMetronome</i> = <i class=k>NEWL</i> <i class=t>CMetronome</i>(<i class=s>"slow"</i>, <i class=n>75</i>, <i class=n>4</i>)
+<i class=c>SCHEDULER START</i>
+<i class=k>PRINT</i> <i class=s>"scheduler stopped"</i>
+<i class=k>DELETE</i> fast
+<i class=k>DELETE</i> slow</pre><pre class=says tabindex=0 aria-label="Output of metronome.kb">fast beat 1
+fast beat 2
+slow beat 1
+fast beat 3
+fast beat 4
+slow beat 2
+fast beat 5
+fast beat 6
+fast finished
+slow beat 3
+slow RunL left with KErrGeneral, carrying on
+slow beat 4
+slow finished
+scheduler stopped</pre><h2 id="notes">notes.kb</h2><p>Writing and reading a file, and what happens when it already exists or isn't there.</p><pre tabindex=0><i class=r>' notes.kb - the file commands, with leaves and the cleanup stack</i>
+
+<i class=k>_LIT</i> <i class=e>KNotes</i> = <i class=s>"kalkul_notes.txt"</i>
+
+<i class=k>SUB</i> WriteNotesL(aPath <i class=k>AS</i> <i class=t>STRING</i>)
+    <i class=c>OPEN TO WRITE</i> <i class=n>1</i>, aPath
+    <i class=k>PUSHL</i> FILE <i class=n>1</i>
+    <i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"1936  Z1, mechanical, binary floating point"</i>
+    <i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"1941  Z3, the first working programmable computer"</i>
+    <i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"1945  Plankalkül written down"</i>
+    <i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"2000  first Plankalkül compiler, FU Berlin"</i>
+    <i class=k>POPANDDESTROY</i>
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=k>FUNCTION</i> CountLinesL(aPath <i class=k>AS</i> <i class=t>STRING</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>DIM</i> n <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>DIM</i> line$
+    <i class=c>OPEN TO READ</i> <i class=n>2</i>, aPath
+    <i class=k>PUSHL</i> FILE <i class=n>2</i>
+    <i class=k>WHILE</i> <i class=k>NOT</i> <i class=c>FILE END</i>(<i class=n>2</i>)
+        <i class=c>READ STRING</i> <i class=n>2</i>, line$
+        n += <i class=n>1</i>
+        <i class=k>PRINT</i> <i class=s>"  "</i>; n; <i class=s>": "</i>; line$
+    <i class=k>WEND</i>
+    <i class=k>POPANDDESTROY</i>
+    <i class=k>RETURN</i> n
+<i class=k>END</i> <i class=k>FUNCTION</i>
+
+<i class=k>DIM</i> err <i class=k>AS</i> <i class=t>INTEGER</i>
+<i class=k>IF</i> <i class=c>FILE EXIST</i>(<i class=e>KNotes</i>) <i class=k>THEN</i> <i class=c>DELETE FILE</i> <i class=e>KNotes</i>
+
+<i class=k>TRAP</i> err
+    WriteNotesL(<i class=e>KNotes</i>)
+    <i class=k>DIM</i> lines <i class=k>AS</i> <i class=t>INTEGER</i> = CountLinesL(<i class=e>KNotes</i>)
+    <i class=k>PRINT</i> lines; <i class=s>" lines"</i>
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"first pass: "</i>; <i class=c>ERRTEXT</i>(err)
+
+<i class=k>TRAP</i> err
+    WriteNotesL(<i class=e>KNotes</i>)                <i class=r>' OPEN TO WRITE never overwrites</i>
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"second write: "</i>; <i class=c>ERRTEXT</i>(err); <i class=s>", file 1 open: "</i>; <i class=c>FILE OPEN</i>(<i class=n>1</i>)
+
+<i class=k>TRAP</i> err
+    <i class=k>PRINT</i> CountLinesL(<i class=s>"no_such_file.txt"</i>)
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=s>"missing file: "</i>; <i class=c>ERRTEXT</i>(err)
+
+<i class=c>DELETE FILE</i> <i class=e>KNotes</i></pre><pre class=says tabindex=0 aria-label="Output of notes.kb">  1: 1936  Z1, mechanical, binary floating point
+  2: 1941  Z3, the first working programmable computer
+  3: 1945  Plankalkül written down
+  4: 2000  first Plankalkül compiler, FU Berlin
+4 lines
+first pass: KErrNone
+second write: KErrAlreadyExists, file 1 open: false
+missing file: KErrNotFound</pre><h2 id="stars">stars.kb</h2><p>A starfield drawn with SYNC ON at 30 frames a second. It ends at a key press, or after five seconds.</p><pre tabindex=0><i class=r>' stars.kb - a starfield with SYNC ON; any key quits (or wait 5 seconds)</i>
+
+<i class=k>TYPE</i> <i class=t>TStar</i>
+    x <i class=k>AS</i> <i class=t>REAL</i>
+    y <i class=k>AS</i> <i class=t>REAL</i>
+    z <i class=k>AS</i> <i class=t>REAL</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>CONST</i> <i class=e>KStars</i> = <i class=n>120</i>
+<i class=k>DIM</i> stars(<i class=e>KStars</i> - <i class=n>1</i>) <i class=k>AS</i> <i class=t>TStar</i>
+<i class=k>DIM</i> w <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>SCREEN WIDTH</i>()
+<i class=k>DIM</i> h <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>SCREEN HEIGHT</i>() - <i class=n>1</i>
+
+<i class=k>SUB</i> Respawn(<i class=k>BYREF</i> aStar <i class=k>AS</i> <i class=t>TStar</i>)
+    aStar.x = <i class=c>RND</i>() * <i class=n>2</i> - <i class=n>1</i>
+    aStar.y = <i class=c>RND</i>() * <i class=n>2</i> - <i class=n>1</i>
+    aStar.z = <i class=n>0.2</i> + <i class=c>RND</i>() * <i class=n>0.8</i>
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=c>RANDOMIZE</i> <i class=c>TIMER</i>()
+<i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=e>KStars</i> - <i class=n>1</i>
+    Respawn(stars(k))
+<i class=k>NEXT</i>
+
+<i class=c>SYNC ON</i>
+<i class=c>SYNC RATE</i> <i class=n>30</i>
+<i class=c>HIDE CURSOR</i>
+<i class=k>DIM</i> started <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>TIMER</i>()
+<i class=k>DO</i>
+    <i class=c>CLS</i>
+    <i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=e>KStars</i> - <i class=n>1</i>
+        stars(k).z -= <i class=n>0.02</i>
+        <i class=k>IF</i> stars(k).z &lt;= <i class=n>0.02</i> <i class=k>THEN</i> Respawn(stars(k))
+        <i class=k>DIM</i> sx <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>CINT</i>(w / <i class=n>2</i> + stars(k).x / stars(k).z * w / <i class=n>4</i>)
+        <i class=k>DIM</i> sy <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>CINT</i>(h / <i class=n>2</i> + stars(k).y / stars(k).z * h / <i class=n>4</i>)
+        <i class=k>IF</i> sx &gt;= <i class=n>0</i> <i class=k>AND</i> sx &lt; w <i class=k>AND</i> sy &gt;= <i class=n>0</i> <i class=k>AND</i> sy &lt; h <i class=k>THEN</i>
+            <i class=k>DIM</i> shade <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>CINT</i>(<i class=n>255</i> * (<i class=n>1</i> - stars(k).z))
+            <i class=c>INK</i> <i class=c>RGB</i>(shade, shade, <i class=c>MIN</i>(<i class=n>255</i>, shade + <i class=n>60</i>)), -<i class=n>1</i>
+            <i class=c>TEXT</i> sx, sy, <i class=k>IIF</i>(stars(k).z &lt; <i class=n>0.3</i>, <i class=s>"*"</i>, <i class=s>"."</i>)
+        <i class=k>ELSE</i>
+            Respawn(stars(k))
+        <i class=k>END</i> <i class=k>IF</i>
+    <i class=k>NEXT</i>
+    <i class=c>INK</i> <i class=c>RGB</i>(<i class=n>255</i>, <i class=n>200</i>, <i class=n>80</i>), -<i class=n>1</i>
+    <i class=c>TEXT</i> <i class=n>1</i>, h, <i class=s>"kalkülBASIC - press a key"</i>
+    <i class=c>SYNC</i>
+<i class=k>LOOP</i> <i class=k>UNTIL</i> <i class=c>LEN</i>(<i class=c>INKEY</i>()) &gt; <i class=n>0</i> <i class=k>OR</i> <i class=c>TIMER</i>() - started &gt; <i class=n>5000</i>
+<i class=c>SYNC OFF</i>
+<i class=c>SHOW CURSOR</i>
+<i class=c>INK</i> -<i class=n>1</i>, -<i class=n>1</i>
+<i class=c>CLS</i></pre><h2 id="keys">keys.kb</h2><p>The keyboard read through an active object, with a clock ticking beside it.</p><pre tabindex=0><i class=r>' keys.kb - reading the keyboard through an active object; q quits</i>
+
+<i class=k>TYPE</i> <i class=t>CKeyReader</i> <i class=k>EXTENDS</i> <i class=t>CActive</i>(<i class=e>KPriorityUserInput</i>)
+    <i class=f>iCount</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>SUB</i> Listen()
+        RequestKey()
+        SetActive()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> RunL()
+        <i class=k>IF</i> <i class=f>iStatus</i> = <i class=c>ASC</i>(<i class=s>"q"</i>) <i class=k>THEN</i>
+            <i class=c>SCHEDULER STOP</i>
+            <i class=k>EXIT</i> <i class=k>SUB</i>
+        <i class=k>END</i> <i class=k>IF</i>
+        <i class=f>iCount</i> += <i class=n>1</i>
+        <i class=k>PRINT</i> <i class=s>"key "</i>; <i class=f>iStatus</i>; <i class=s>" ("</i>; <i class=c>CHR</i>(<i class=f>iStatus</i>); <i class=s>")"</i>
+        Listen()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> DoCancel()
+    <i class=k>END</i> <i class=k>SUB</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>CClock</i> <i class=k>EXTENDS</i> <i class=t>CActive</i>
+    <i class=k>SUB</i> Tick()
+        After(<i class=n>2000</i>)
+        SetActive()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> RunL()
+        <i class=k>PRINT</i> <i class=s>"  "</i>; <i class=c>TIME$</i>()
+        Tick()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> DoCancel()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>DESTRUCTOR</i>
+        Cancel()
+    <i class=k>END</i> <i class=k>DESTRUCTOR</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>PRINT</i> <i class=s>"type something, q to quit"</i>
+<i class=k>DIM</i> keys <i class=k>AS</i> <i class=t>CKeyReader</i> = <i class=k>NEWL</i> <i class=t>CKeyReader</i>()
+<i class=k>DIM</i> clock <i class=k>AS</i> <i class=t>CClock</i> = <i class=k>NEWL</i> <i class=t>CClock</i>()
+keys.Listen()
+clock.Tick()
+<i class=c>SCHEDULER START</i>
+<i class=k>PRINT</i> keys.<i class=f>iCount</i>; <i class=s>" key(s)"</i>
+<i class=k>DELETE</i> keys
+<i class=k>DELETE</i> clock</pre>
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

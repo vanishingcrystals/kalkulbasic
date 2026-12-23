@@ -1,0 +1,8 @@
+DIM readings AS 10 × INTEGER
+FOR k = 0 TO 9
+    readings(k) = (k * 37 + 11) MOD 23
+NEXT
+
+PRINT ALL(r IN readings : r < 23)
+PRINT ∃(r ∈ readings : r = 0)
+PRINT THE(r IN readings : r > 21)

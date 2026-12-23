@@ -1,0 +1,124 @@
+<!--
+title: kalkülBASIC and Plankton
+desc: kalkülBASIC is a compiled BASIC that can be written in two dimensions, as Konrad Zuse wrote Plankalkül. Plankton is its IDE for Windows.
+cls: home
+scripts: window
+-->
+<div class=sheet>
+<div class="t top">
+<h1>kalkülBASIC and Plankton</h1>
+<p class=lead>kalkülBASIC is a compiled BASIC that can also be written the way Konrad Zuse wrote Plankalkül in 1945: in two dimensions, with the number and the type of every value underneath it. Plankton is the IDE for it.</p>
+</div>
+
+<div class="t formula" id=formula role=img aria-label="R0 less than V1, then V1 yields R0, all of them 8-bit values">
+<span data-i=1>R</span><span data-i=2>&lt;</span><span data-i=3>V</span><span data-i=4>→</span><span data-i=5>V</span><span data-i=6>⇒</span><span data-i=7>R</span>
+</div>
+<div class="g row" aria-hidden=true>V</div>
+<div class="t formula sub" aria-hidden=true><span data-i=1>0</span><span></span><span data-i=3>1</span><span></span><span data-i=5>1</span><span></span><span data-i=7>0</span></div>
+<div class="g row" aria-hidden=true>S</div>
+<div class="t formula sub" aria-hidden=true><span data-i=1>1.8</span><span></span><span data-i=3>1.8</span><span></span><span data-i=5>1.8</span><span></span><span data-i=7>1.8</span></div>
+
+<div class="t under">
+<p>If R0 is less than V1, then V1 goes to R0. All of them are 8 bits wide. On one line it reads</p>
+<p class=linear><code><span data-i=1>R0[:8.0]</span> <span data-i=2>&lt;</span> <span data-i=3>V1[:8.0]</span> <span data-i=4>-&gt;</span> <span data-i=5>V1[:8.0]</span> <span data-i=6>=&gt;</span> <span data-i=7>R0[:8.0]</span></code></p>
+<p>and the compiler, kbc, takes either.</p>
+</div>
+
+<h2 class=g>Try it</h2>
+<div class="t before">
+<p>This is kbc itself. It reads the program again after every key and says what is wrong with it. To run programs, get Plankton or build kbc on your own machine.</p>
+<div class=ide id=window>
+<div class=tabs role=group aria-label=Programs><button data-doc=max aria-pressed=true>1:max.kb</button><button data-doc=gcd aria-pressed=false>2:gcd.kb</button><button data-doc=show aria-pressed=false>3:show.kb</button></div>
+<div class=edit>
+<div class=frame aria-hidden=true><span class=name>max.kb</span></div>
+<div class=scroll><pre class=nums aria-hidden=true>{{nums max}}</pre><div class=area><pre class=paint aria-hidden=true>{{paint max}}</pre><textarea aria-label="Program, checked as you type" spellcheck=false autocapitalize=off autocomplete=off wrap=off>{{raw max}}</textarea></div></div>
+</div>
+<div class=outp>
+<div class=tabs role=group aria-label=Output><button data-view=msg aria-pressed=false>Messages</button><button data-view=line aria-pressed=true>One-line form</button><button data-view=c aria-pressed=false>C</button></div>
+<pre class=pane tabindex=0 aria-live=polite aria-label="What kbc says">' max.kb - the larger of two bytes
+
+PLAN Max(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    V0[:8.0] => R0[:8.0]
+    R0[:8.0] &lt; V1[:8.0] -> V1[:8.0] => R0[:8.0]
+END PLAN
+
+PRINT Max(17, 200)</pre>
+</div>
+<div class=status><span>kbc 0.1.3, running in this page. Nothing you type is sent anywhere.</span><span class=where>Ln 1 Col 1</span></div>
+</div>
+<script type=text/plain id=src-max>{{src max}}
+</script>
+<script type=text/plain id=src-gcd>{{src gcd}}
+</script>
+<script type=text/plain id=src-show>{{src show}}
+</script>
+</div>
+
+</div>
+
+<section class=band>
+<div class=sheet>
+<h2 class=g>Plankton</h2>
+<div class=t>
+<p class=lead>The IDE for kalkülBASIC on Windows: editor, compiler and debugger in one window. A C compiler and GDB come in the same folder, so there is nothing else to install.</p>
+<a class=shot href="plankton.html"><img src="img/plankton-debug.png" width=960 height=640 alt="Plankton stopped at a breakpoint in cleanup.kb, with the outline on the left and the call stack and variables below"></a>
+<p><a href="plankton.html">What Plankton does</a></p>
+</div>
+</div>
+</section>
+
+<div class=sheet>
+<h2 class=g>Plans</h2>
+<div class="t pair">
+<div><p>A plan is a calculation. Its inputs are the V values, its results the R values, and whatever it works out in between is a Z. The arrow <code>=></code> puts a value where it goes.</p>
+<p>A plan cannot print, cannot change its inputs and cannot call itself. The loop <code>W</code> goes round for as long as one of its guarded lines still fires.</p>
+<p><a href="manual.html#s7.2">Plans in the manual</a></p></div>
+<div>{{code gcd}}<pre class=says aria-label=Output>21</pre></div>
+</div>
+
+<h2 class=g>For all, there is</h2>
+<div class="t pair">
+<div><p>Zuse's quantifiers work on any list: whether all of it meets a condition, whether any of it does, how many elements do, which one, and which ones.</p>
+<p>The signs can be typed as signs or as words. <code>∃(r ∈ readings : r = 0)</code> and <code>ANY(r IN readings : r = 0)</code> are the same line.</p>
+<p><a href="manual.html#s5.5">Quantifiers in the manual</a></p></div>
+<div>{{code quant}}<pre class=says aria-label=Output>true
+false
+22</pre></div>
+</div>
+
+<h2 class=g>Words of any width</h2>
+<div class="t pair">
+<div><p>A number can be anything from one bit to 64 bits wide, and wraps around at its own width. Single bits and runs of bits can be read and set in place.</p>
+<p>Binary can be written with L for one, as Zuse did. <code>&amp;ZL0L0</code> is ten.</p>
+<p><a href="manual.html#s5.4">Logic and bits in the manual</a></p></div>
+<div>{{code bits}}<pre class=says aria-label=Output>4
+11100011 1110
+L0L0</pre></div>
+</div>
+
+<h2 class=g>Errors that leave</h2>
+<div class="t pair">
+<div><p>A missing file or bad input makes a routine leave, back to the nearest <code>TRAP</code>. Whatever was on the cleanup stack is closed on the way.</p>
+<p>A routine that can leave must have a name ending in L. kbc refuses it otherwise, and tells you which statement is to blame.</p>
+<p><a href="manual.html#s9">Leaves and traps in the manual</a></p></div>
+<div>{{code leave}}<pre class=says aria-label=Output>notes.txt: KErrNotFound</pre></div>
+</div>
+
+<h2 class=g>Commands in words</h2>
+<div class="t pair">
+<div><p>Commands may be several words long, and files and blocks of memory go by number. <code>SYNC</code> shows a finished frame, so a text screen can be animated without flicker.</p>
+<p>Programs become C99 and are built with gcc, clang, MinGW-w64 or TinyCC. Checks on indexes and overflow stay in.</p>
+<p><a href="commands.html">All the commands</a></p></div>
+<div>{{code frame}}</div>
+</div>
+</div>
+
+
+<div class="sheet last">
+<h2 class=g>Get it</h2>
+<div class=t>
+<p><a class=button href="https://github.com/vanishingcrystals/plankton/releases/download/v1.0.2/plankton-1.0.2-setup.exe">Plankton 1.0.2 for Windows</a></p>
+<p>The installer is 4 MB and includes kbc 0.1.3. It needs 64-bit Windows 10 or later. On Linux, macOS or BSD, <a href="download.html#build">build kbc from its source</a> with any C99 compiler. Both are free and open source under the MIT licence.</p>
+<p>New to it? Start with the <a href="examples.html">example programs</a>, or read the <a href="manual.html">manual</a> from the beginning.</p>
+</div>
+</div>

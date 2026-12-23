@@ -1,0 +1,14 @@
+fast beat 1
+fast beat 2
+slow beat 1
+fast beat 3
+fast beat 4
+slow beat 2
+fast beat 5
+fast beat 6
+fast finished
+slow beat 3
+slow RunL left with KErrGeneral, carrying on
+slow beat 4
+slow finished
+scheduler stopped

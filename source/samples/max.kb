@@ -1,0 +1,14 @@
+' max.kb - the larger of two bytes
+
+PLAN Max(V0[:8.0], V1[:8.0]) => R0[:8.0]
+    ZUSE
+       | V => R
+     V | 0    0
+     S | 1.8  1.8
+       | R < V -> V => R
+     V | 0   1    1    0
+     S | 1.8 1.8  1.8  1.8
+    END ZUSE
+END PLAN
+
+PRINT Max(17, 200)

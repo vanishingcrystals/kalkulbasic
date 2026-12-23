@@ -1,0 +1,70 @@
+<!--
+title: Plankton, the IDE for kalkülBASIC
+desc: Plankton is an editor, a build tool and a debugger for kalkülBASIC in one window, for 64-bit Windows 10 and later.
+cls: ide-page
+-->
+<section class=band>
+<div class=sheet>
+<div class="t splash">
+<div><h1>Plankton</h1>
+<p class=lead>An editor, a build tool and a debugger for kalkülBASIC, in one window.</p>
+<p><a class=button href="https://github.com/vanishingcrystals/plankton/releases/download/v1.0.2/plankton-1.0.2-setup.exe">Plankton 1.0.2 for Windows</a></p>
+<p>4 MB, for 64-bit Windows 10 or later. There is also <a href="download.html">a zip without the installer</a>.</p></div>
+<img src="img/plankton.png" width=272 height=272 alt="The Plankton mascot, a green creature made of flat triangles with one red eye">
+</div>
+<div class=t><img class=shot src="img/plankton-main.png" width=960 height=640 alt="Plankton with zeilen.kb open: the outline of its plans on the left, the program in a blue window, and the messages of a finished build below"></div>
+</div>
+</section>
+<div class=sheet>
+<h2 class=g>Mistakes</h2>
+<div class=t>
+<p>Alt+F9 checks a program without building it, and takes a fraction of a second. The lines with errors are underlined, and Enter on a message goes to its line. Alt+F7 and Alt+F8 step through them from the editor.</p>
+<img class=crop src="img/plankton-messages.png" width=960 height=640 alt="Two underlined lines and their messages: V0 is an input value of the plan and cannot be changed; Load can leave but its name does not end in L">
+</div>
+
+<h2 class=g>Stopping a program</h2>
+<div class=t>
+<p>Ctrl+F8 sets a breakpoint, F7 goes into a routine and F8 steps over a line. The call stack and the variables have their kalkülBASIC names, and so do the expressions you watch. For anything the menus don't cover, the GDB tab takes GDB's own commands.</p>
+<img class=crop src="img/plankton-debug.png" width=960 height=640 alt="Plankton stopped at a breakpoint in cleanup.kb, with the call stack and variables below" loading=lazy>
+</div>
+
+<h2 class=g>Finding out</h2>
+<div class=t>
+<p>F1 opens the help at the word under the caret. The whole manual, the command reference and the help for Plankton are in it, and <a href="help.html">on this site</a>. After three letters Plankton offers to finish a word, and while you type a command its parameters stay in view.</p>
+<img class=crop src="img/plankton-help.png" width=960 height=640 alt="The help window over the editor, open at the page Using Plankton" loading=lazy>
+</div>
+
+<h2 class=g>Colours</h2>
+<div class=t>
+<p>There are three sets. Plankton is the one above, Classic keeps to the sixteen colours of a text screen, and Daylight is black on white. The programs on this site use the Daylight colours.</p>
+<div class=two><figure><img src="img/plankton-classic.png" width=960 height=640 alt="Plankton in the Classic colours" loading=lazy><figcaption>Classic</figcaption></figure><figure><img src="img/plankton-daylight.png" width=960 height=640 alt="Plankton in the Daylight colours" loading=lazy><figcaption>Daylight</figcaption></figure></div>
+</div>
+
+<h2 class=g>Keys to begin with</h2>
+<div class=t>
+<div class=table><table class=defs><tbody>
+<tr><td>F3</td><td>open a file; the <code>examples</code> folder is a good place to start</td></tr>
+<tr><td>Ctrl+F9</td><td>build the program and run it</td></tr>
+<tr><td>F9</td><td>build only what has changed</td></tr>
+<tr><td>F11</td><td>start debugging at the first line</td></tr>
+<tr><td>F12</td><td>go to where the word under the caret is declared</td></tr>
+<tr><td>F6</td><td>move between the editor, the project and the messages</td></tr>
+<tr><td>F10</td><td>the menu</td></tr>
+</tbody></table></div>
+<p>The rest are on the <a href="help.html#keys">keys page of the help</a>.</p>
+</div>
+
+<h2 class=g>In the folder</h2>
+<div class=t>
+<div class=table><table class=defs><tbody>
+<tr><td><code>plankton.exe</code></td><td>the IDE, written in FreeBASIC</td></tr>
+<tr><td><code>bin</code></td><td>kbc 0.1.3, and the small program that runs yours in a console</td></tr>
+<tr><td><code>tcc</code></td><td>the Tiny C Compiler 0.9.28rc</td></tr>
+<tr><td><code>gdb</code></td><td>GDB 16.3</td></tr>
+<tr><td><code>zelle</code></td><td>Zelle, a class library with lists, text files, timers and simple menus</td></tr>
+<tr><td><code>templates</code></td><td>five kinds of new project</td></tr>
+<tr><td><code>examples</code></td><td>the <a href="examples.html">example programs</a></td></tr>
+</tbody></table></div>
+<p>With an empty file called <code>plankton.ini</code> beside <code>plankton.exe</code>, Plankton keeps its settings there, so the folder can live on a USB stick.</p>
+</div>
+</div>

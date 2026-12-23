@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>kalkülBASIC grammar</title>
+<meta name=description content="The syntax of kalkülBASIC in EBNF.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/grammar.html">
+<meta property=og:title content="kalkülBASIC grammar">
+<meta property=og:description content="The syntax of kalkülBASIC in EBNF.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m aria-current=page><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><ul class=books><li><a href="manual.html">Language manual</a></li><li><a href="runtime.html">Runtime notes</a></li><li><a href="grammar.html" aria-current=page>Grammar</a></li></ul></aside>
+<main id=content>
+<h1>Grammar</h1><p>The syntax in EBNF. The file <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/docs/keywords.ini">keywords.ini</a> lists the keywords and commands for editors; <code>kbc -keywords</code> writes it.</p><pre tabindex=0><i class=r>(* kalkulBASIC 0.1 syntax, ISO EBNF.
+   Keywords are case-insensitive and shown in upper case.  NL is the end of
+   a line; ':' may stand wherever NL separates statements.  Multi-word
+   commands (CMD) are single tokens, see COMMANDS.md.  ZUSE blocks and
+   directives are handled before parsing and do not appear here. *)</i>
+
+program        = { item } ;
+item           = routine | typedecl | enumdecl | statement ;
+
+<i class=r>(* ---- declarations ---- *)</i>
+
+routine        = ( "SUB" name [ params ] NL block "END" "SUB" )
+               | ( "FUNCTION" name [ params ] "AS" type NL block "END" "FUNCTION" )
+               | ( "PLAN" name "(" [ slot { "," slot } ] ")" "=&gt;" results NL block "END" "PLAN" ) ;
+params         = "(" [ param { "," param } ] ")" ;
+param          = [ "BYREF" | "BYVAL" ] name [ "(" { "," } ")" ] "AS" type ;
+slot           = name [ name ] ( "AS" type | annotation ) ;     <i class=r>(* V0 alias AS T, or V0[:8.0] *)</i>
+results        = slot | "(" slot { "," slot } ")" ;
+
+typedecl       = "TYPE" name [ "EXTENDS" name [ "(" expr ")" ] ] [ "IMPLEMENTS" name { "," name } ] NL
+                 { member NL } "END" "TYPE" ;
+member         = field | method | "DECLARE" header | destructor ;
+field          = [ "AS" type ] fieldname { "," fieldname } [ "AS" type ] ;
+fieldname      = name [ "(" expr { "," expr } ")" ] ;
+method         = ( "SUB" | "FUNCTION" ) ... <i class=r>(* as routine, the name may be a keyword *)</i> ;
+header         = ( "SUB" name [ params ] ) | ( "FUNCTION" name [ params ] "AS" type ) ;
+destructor     = "DESTRUCTOR" NL block "END" "DESTRUCTOR" ;
+
+enumdecl       = "ENUM" name NL { name [ "=" expr ] { "," name [ "=" expr ] } NL } "END" "ENUM" ;
+
+type           = { size ( "*" | "x" | "×" ) } basetype ;
+size           = integer | name ;
+basetype       = "INTEGER" | "REAL" | "DOUBLE" | "BOOLEAN" | "STRING" | "BIT" | "S0"
+               | "BITS" "(" expr ")" | "S1." digits | "TBUF" "(" expr ")" | name ;
+
+<i class=r>(* ---- statements ---- *)</i>
+
+block          = { statement } ;
+statement      = dim | redim | const | assign | yield | guard | call | if | select
+               | for | while | do | repeat | wloop | "FIN" [ integer ]
+               | ( "EXIT" exitkind ) | ( "CONTINUE" [ exitkind ] )
+               | print | input | ( "RETURN" [ expr ] ) | ( "END" [ expr ] )
+               | ( "LEAVE" expr ) | ( "LEAVEIFERROR" expr ) | trap
+               | ( "PUSHL" [ "FILE" | "MEMBLOCK" ] expr ) | ( ( "POP" | "POPANDDESTROY" ) [ expr ] )
+               | ( "PANIC" expr "," expr ) | ( "ASSERT" expr [ "," expr "," expr ] )
+               | ( "DELETE" expr ) | command ;
+
+dim            = "DIM" [ "SHARED" ] [ "AS" type ] dimitem { "," dimitem } ;
+dimitem        = name [ "(" [ expr { "," expr } ] ")" ] [ "AS" type ] [ "=" expr ] ;
+redim          = "REDIM" [ "PRESERVE" ] name "(" expr { "," expr } ")" [ "AS" type ] ;
+const          = ( "CONST" | "_LIT" ) name [ "AS" type ] "=" expr { "," name [ "AS" type ] "=" expr } ;
+
+assign         = [ "LET" ] target ( "=" | "+=" | "-=" | "*=" | "/=" | "\=" | "&amp;=" ) expr ;
+yield          = expr "=&gt;" ( target | "(" target { "," target } ")" ) ;
+guard          = expr "-&gt;" statement ;
+call           = expr                                <i class=r>(* a call, with or without brackets *)</i>
+               | name expr { "," expr } ;
+target         = postfix ;
+
+if             = "IF" expr "THEN" ( linestmts [ "ELSE" linestmts ]
+                                  | NL block { "ELSEIF" expr "THEN" NL block } [ "ELSE" NL block ] ( "END" "IF" | "ENDIF" ) ) ;
+linestmts      = statement { ":" statement } ;
+select         = "SELECT" "CASE" expr NL { "CASE" ( "ELSE" | caseitem { "," caseitem } ) NL block } "END" "SELECT" ;
+caseitem       = expr [ "TO" expr ] | "IS" relop expr ;
+for            = "FOR" name "=" expr "TO" expr [ "STEP" expr ] NL block "NEXT" [ name ] ;
+while          = "WHILE" expr NL block ( "WEND" | "END" "WHILE" | "ENDWHILE" ) ;
+do             = "DO" [ ( "WHILE" | "UNTIL" ) expr ] NL block "LOOP" [ ( "WHILE" | "UNTIL" ) expr ] ;
+repeat         = "REPEAT" NL block "UNTIL" expr ;
+wloop          = ( "W" | "W0" | "W1" | "W2" | "W3" | "W4" | "W5" ) [ "(" expr [ "," expr ] ")" ] [ "=&gt;" name ]
+                 NL block "END" "W" ;
+exitkind       = "FOR" | "DO" | "WHILE" | "REPEAT" | "W" | "SUB" | "FUNCTION" | "PLAN" ;
+trap           = ( "TRAP" | "TRAPD" ) name NL block "END" "TRAP" ;
+print          = ( "PRINT" | "?" ) { expr | ";" | "," } ;
+input          = "INPUT" [ string ( ";" | "," ) ] target { "," target } ;
+command        = CMD [ expr { "," expr } ] ;
+
+<i class=r>(* ---- expressions, loosest first ---- *)</i>
+
+expr           = andalso { "ORELSE" andalso } ;
+andalso        = orxor { "ANDALSO" orxor } ;
+orxor          = and { ( "OR" | "XOR" ) and } ;
+and            = not { "AND" not } ;
+not            = "NOT" not | compare ;
+compare        = shift { ( relop | "IN" ) shift } ;
+relop          = "=" | "&lt;&gt;" | "&lt;" | "&gt;" | "&lt;=" | "&gt;=" ;
+shift          = concat { ( "SHL" | "SHR" ) concat } ;
+concat         = additive { "&amp;" additive } ;
+additive       = mod { ( "+" | "-" ) mod } ;
+mod            = intdiv { "MOD" intdiv } ;
+intdiv         = term { "\" term } ;
+term           = unary { ( "*" | "/" ) unary } ;
+unary          = ( "-" | "+" ) unary | power ;
+power          = postfix [ "^" unary ] ;
+postfix        = primary { "(" [ expr { "," expr } ] ")" | "." name | "." integer
+                         | "{" expr [ ".." expr ] "}" | annotation } ;
+annotation     = "[:" spec "]" ;
+primary        = number | string | "TRUE" | "FALSE" | "NOTHING" | name | "THIS"
+               | "BASE" "." name | ( "NEWL" | "NEWLC" ) name [ "(" [ expr { "," expr } ] ")" ]
+               | quantifier | CMD "(" [ expr { "," expr } ] ")" | "(" expr ")" ;
+quantifier     = ( "ALL" | "ANY" | "COUNT" | "THE" | "HAT" | "HATHAT" | "MU" | "UM" )
+                 "(" name "IN" expr ":" expr ")" ;
+</pre>
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

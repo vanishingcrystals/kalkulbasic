@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>kalkülBASIC command reference</title>
+<meta name=description content="Every builtin command and function of kalkülBASIC with its parameters, result and an example.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/commands.html">
+<meta property=og:title content="kalkülBASIC command reference">
+<meta property=og:description content="Every builtin command and function of kalkülBASIC with its parameters, result and an example.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m><b>M</b>anual</a>
+<a href="commands.html" accesskey=c aria-current=page><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><form role=search onsubmit="return false"><label for=find>Find a command</label><input id=find type=search autocomplete=off spellcheck=false></form><details open><summary>Strings</summary><ul class=names><li><a href="#len">LEN</a></li><li><a href="#ulen">ULEN</a></li><li><a href="#left">LEFT</a></li><li><a href="#right">RIGHT</a></li><li><a href="#mid">MID</a></li><li><a href="#ucase">UCASE</a></li><li><a href="#lcase">LCASE</a></li><li><a href="#ltrim">LTRIM</a></li><li><a href="#rtrim">RTRIM</a></li><li><a href="#trim">TRIM</a></li><li><a href="#instr">INSTR</a></li><li><a href="#chr">CHR</a></li><li><a href="#asc">ASC</a></li><li><a href="#space">SPACE</a></li><li><a href="#str">STR</a></li><li><a href="#hex">HEX</a></li><li><a href="#bin">BIN</a></li><li><a href="#zuse">ZUSE</a></li><li><a href="#val">VAL</a></li><li><a href="#valint">VALINT</a></li><li><a href="#parseintl">PARSEINTL</a></li><li><a href="#parsereall">PARSEREALL</a></li><li><a href="#errtext">ERRTEXT</a></li><li><a href="#platform">PLATFORM</a></li></ul></details><details open><summary>Numbers</summary><ul class=names><li><a href="#abs">ABS</a></li><li><a href="#sgn">SGN</a></li><li><a href="#min">MIN</a></li><li><a href="#max">MAX</a></li><li><a href="#sqr">SQR</a></li><li><a href="#sin-cos-tan">SIN COS TAN</a></li><li><a href="#atn">ATN</a></li><li><a href="#atan2">ATAN2</a></li><li><a href="#exp">EXP</a></li><li><a href="#log">LOG</a></li><li><a href="#int">INT</a></li><li><a href="#fix">FIX</a></li><li><a href="#cint">CINT</a></li><li><a href="#creal">CREAL</a></li><li><a href="#popcount">POPCOUNT</a></li><li><a href="#rgb">RGB</a></li><li><a href="#rnd">RND</a></li><li><a href="#timer">TIMER</a></li><li><a href="#date">DATE</a></li><li><a href="#time">TIME</a></li><li><a href="#command">COMMAND</a></li><li><a href="#argc">ARGC</a></li></ul></details><details open><summary>Console</summary><ul class=names><li><a href="#cls">CLS</a></li><li><a href="#ink">INK</a></li><li><a href="#set-cursor">SET CURSOR</a></li><li><a href="#text">TEXT</a></li><li><a href="#sync-on">SYNC ON</a></li><li><a href="#sync-off">SYNC OFF</a></li><li><a href="#sync">SYNC</a></li><li><a href="#sync-rate">SYNC RATE</a></li><li><a href="#wait">WAIT</a></li><li><a href="#wait-key">WAIT KEY</a></li><li><a href="#inkey">INKEY</a></li><li><a href="#screen-width">SCREEN WIDTH</a></li><li><a href="#screen-height">SCREEN HEIGHT</a></li><li><a href="#hide-cursor">HIDE CURSOR</a></li><li><a href="#show-cursor">SHOW CURSOR</a></li><li><a href="#randomize">RANDOMIZE</a></li></ul></details><details open><summary>Files</summary><ul class=names><li><a href="#open-to-read">OPEN TO READ</a></li><li><a href="#open-to-write">OPEN TO WRITE</a></li><li><a href="#open-to-append">OPEN TO APPEND</a></li><li><a href="#read-string">READ STRING</a></li><li><a href="#write-string">WRITE STRING</a></li><li><a href="#close-file">CLOSE FILE</a></li><li><a href="#delete-file">DELETE FILE</a></li><li><a href="#file-exist">FILE EXIST</a></li><li><a href="#file-end">FILE END</a></li><li><a href="#file-open">FILE OPEN</a></li></ul></details><details open><summary>Memblocks</summary><ul class=names><li><a href="#make-memblock">MAKE MEMBLOCK</a></li><li><a href="#delete-memblock">DELETE MEMBLOCK</a></li><li><a href="#memblock-exist">MEMBLOCK EXIST</a></li><li><a href="#memblock-size">MEMBLOCK SIZE</a></li><li><a href="#memblock-byte">MEMBLOCK BYTE</a></li><li><a href="#write-memblock-byte">WRITE MEMBLOCK BYTE</a></li><li><a href="#memblock-dword">MEMBLOCK DWORD</a></li><li><a href="#write-memblock-dword">WRITE MEMBLOCK DWORD</a></li><li><a href="#memblock-bits">MEMBLOCK BITS</a></li><li><a href="#write-memblock-bits">WRITE MEMBLOCK BITS</a></li><li><a href="#copy-memblock">COPY MEMBLOCK</a></li></ul></details><details open><summary>Runtime control</summary><ul class=names><li><a href="#scheduler-start">SCHEDULER START</a></li><li><a href="#scheduler-stop">SCHEDULER STOP</a></li><li><a href="#heap-mark">HEAP MARK</a></li><li><a href="#heap-markend">HEAP MARKEND</a></li></ul></details></aside>
+<main id=content>
+<h1 id="kalkülbasic-command-reference">kalkülBASIC Command Reference</h1>
+<p>The builtin commands and functions, grouped by subject. Statement commands take their parameters without brackets; functions take them in brackets, even when there are none. Names of several words are written with single spaces. Functions returning a string may also be written with a <code>$</code> (<code>INKEY$()</code>).</p>
+<p>Commands marked <em>pure</em> may be used inside a PLAN. Commands that list leave codes can leave, so a routine that uses them outside a TRAP must have a name ending in L.</p>
+<p>Language keywords (PRINT, DIM, TRAP, the W loops and so on) are described in <a href="manual.html">the manual</a>.</p>
+<div class=group><h2 id="strings">Strings</h2>
+<p>Positions in strings count from 1, as in BASIC. Lengths and positions are in bytes; the text is UTF-8.</p>
+</div>
+<section class=cmd id="len" data-name="LEN"><h3>LEN</h3><pre tabindex=0>result = <i class=c>LEN</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns the length of the string in bytes.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>LEN</i>(<i class=s>"Zuse"</i>)          <i class=r>' 4</i></pre><p>See also: <a href="#ulen">ULEN</a></p></section>
+<section class=cmd id="ulen" data-name="ULEN"><h3>ULEN</h3><pre tabindex=0>result = <i class=c>ULEN</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns the number of characters in the string, counting each UTF-8 sequence once. kalkülBASIC addition.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>LEN</i>(<i class=s>"Kalkül"</i>); <i class=s>" "</i>; <i class=c>ULEN</i>(<i class=s>"Kalkül"</i>)   <i class=r>' 7 6</i></pre><p>See also: <a href="#len">LEN</a></p></section>
+<section class=cmd id="left" data-name="LEFT"><h3>LEFT</h3><pre tabindex=0>result = <i class=c>LEFT</i>(String, Count)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+<li><em>Count</em> (Integer): how many bytes to take</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the first Count bytes of the string. A Count of zero or less gives an empty string; a Count beyond the end gives the whole string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>LEFT</i>(<i class=s>"Plankalkül"</i>, <i class=n>4</i>)   <i class=r>' Plan</i></pre><p>See also: <a href="#right">RIGHT</a>, <a href="#mid">MID</a></p></section>
+<section class=cmd id="right" data-name="RIGHT"><h3>RIGHT</h3><pre tabindex=0>result = <i class=c>RIGHT</i>(String, Count)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+<li><em>Count</em> (Integer): how many bytes to take</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the last Count bytes of the string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>RIGHT</i>(<i class=s>"Zuse Z3"</i>, <i class=n>2</i>)   <i class=r>' Z3</i></pre><p>See also: <a href="#left">LEFT</a>, <a href="#mid">MID</a></p></section>
+<section class=cmd id="mid" data-name="MID"><h3>MID</h3><pre tabindex=0>result = <i class=c>MID</i>(String, Start [, Count])</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+<li><em>Start</em> (Integer): position of the first byte, from 1</li>
+<li><em>Count</em> (Integer): optional; how many bytes. Without it, the rest of the string</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns part of a string. A Start outside the string gives an empty string. There is no MID statement for overwriting part of a string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>MID</i>(<i class=s>"Plankalkül"</i>, <i class=n>5</i>, <i class=n>4</i>)   <i class=r>' kalk</i></pre></section>
+<section class=cmd id="ucase" data-name="UCASE"><h3>UCASE</h3><pre tabindex=0>result = <i class=c>UCASE</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the string with the ASCII letters a to z made upper case. Other characters are left as they are.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>UCASE</i>(<i class=s>"plan"</i>)   <i class=r>' PLAN</i></pre><p>See also: <a href="#lcase">LCASE</a></p></section>
+<section class=cmd id="lcase" data-name="LCASE"><h3>LCASE</h3><pre tabindex=0>result = <i class=c>LCASE</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the string with the ASCII letters A to Z made lower case.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>LCASE</i>(<i class=s>"PLAN"</i>)   <i class=r>' plan</i></pre><p>See also: <a href="#ucase">UCASE</a></p></section>
+<section class=cmd id="ltrim" data-name="LTRIM"><h3>LTRIM</h3><pre tabindex=0>result = <i class=c>LTRIM</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Removes spaces and tabs from the start of the string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"["</i>; <i class=c>LTRIM</i>(<i class=s>"   x"</i>); <i class=s>"]"</i>   <i class=r>' [x]</i></pre><p>See also: <a href="#rtrim">RTRIM</a>, <a href="#trim">TRIM</a></p></section>
+<section class=cmd id="rtrim" data-name="RTRIM"><h3>RTRIM</h3><pre tabindex=0>result = <i class=c>RTRIM</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Removes spaces and tabs from the end of the string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"["</i>; <i class=c>RTRIM</i>(<i class=s>"x   "</i>); <i class=s>"]"</i>   <i class=r>' [x]</i></pre><p>See also: <a href="#ltrim">LTRIM</a>, <a href="#trim">TRIM</a></p></section>
+<section class=cmd id="trim" data-name="TRIM"><h3>TRIM</h3><pre tabindex=0>result = <i class=c>TRIM</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Removes spaces and tabs from both ends of the string.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"["</i>; <i class=c>TRIM</i>(<i class=s>"  x  "</i>); <i class=s>"]"</i>   <i class=r>' [x]</i></pre></section>
+<section class=cmd id="instr" data-name="INSTR"><h3>INSTR</h3><pre tabindex=0>result = <i class=c>INSTR</i>([Start,] String, Find)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Start</em> (Integer): optional; position to start searching from, default 1</li>
+<li><em>String</em> (String): the text to search</li>
+<li><em>Find</em> (String): the text to look for</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns the position of the first occurrence of Find in String at or after Start, or 0 if there is none. An empty Find is found at Start.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>INSTR</i>(<i class=s>"Plankalkül"</i>, <i class=s>"kal"</i>)      <i class=r>' 5</i>
+<i class=k>PRINT</i> <i class=c>INSTR</i>(<i class=n>6</i>, <i class=s>"abcabc"</i>, <i class=s>"abc"</i>)       <i class=r>' 0</i></pre></section>
+<section class=cmd id="chr" data-name="CHR"><h3>CHR</h3><pre tabindex=0>result = <i class=c>CHR</i>(Code)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Code</em> (Integer): a Unicode code point, 0 to &amp;H10FFFF</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the character with the given code, encoded as UTF-8. A code outside the range panics with KB-ARG 1.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>CHR</i>(<i class=n>65</i>); <i class=c>CHR</i>(<i class=n>&amp;HFC</i>)   <i class=r>' Aü</i></pre><p>See also: <a href="#asc">ASC</a></p></section>
+<section class=cmd id="asc" data-name="ASC"><h3>ASC</h3><pre tabindex=0>result = <i class=c>ASC</i>(String [, Position])</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): the text</li>
+<li><em>Position</em> (Integer): optional; which byte, default 1</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns the value of one byte of the string, or 0 if Position is outside it. For text outside ASCII this is one byte of the UTF-8 sequence, not the code point.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ASC</i>(<i class=s>"A"</i>)   <i class=r>' 65</i></pre><p>See also: <a href="#chr">CHR</a></p></section>
+<section class=cmd id="space" data-name="SPACE"><h3>SPACE</h3><pre tabindex=0>result = <i class=c>SPACE</i>(Count)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Count</em> (Integer): number of spaces</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns a string of Count spaces.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"["</i>; <i class=c>SPACE</i>(<i class=n>3</i>); <i class=s>"]"</i>   <i class=r>' [   ]</i></pre></section>
+<section class=cmd id="str" data-name="STR"><h3>STR</h3><pre tabindex=0>result = <i class=c>STR</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (any number, BITS or Boolean): the value to convert</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the value as text, in the same form PRINT uses. A string is returned unchanged. No space is put in front of positive numbers.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"["</i> &amp; <i class=c>STR</i>(<i class=n>42</i>) &amp; <i class=s>"] ["</i> &amp; <i class=c>STR</i>(<i class=n>2.5</i>) &amp; <i class=s>"] ["</i> &amp; <i class=c>STR</i>(<i class=k>TRUE</i>) &amp; <i class=s>"]"</i>   <i class=r>' [42] [2.5] [true]</i></pre><p>See also: <a href="#val">VAL</a></p></section>
+<section class=cmd id="hex" data-name="HEX"><h3>HEX</h3><pre tabindex=0>result = <i class=c>HEX</i>(Value [, Digits])</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer): the number</li>
+<li><em>Digits</em> (Integer): optional; pad with zeros to at least this many digits</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the number in hexadecimal, upper case, without a prefix. Negative numbers show their 64-bit two&#39;s complement form.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>HEX</i>(<i class=n>255</i>); <i class=s>" "</i>; <i class=c>HEX</i>(<i class=n>10</i>, <i class=n>4</i>)   <i class=r>' FF 000A</i></pre><p>See also: <a href="#bin">BIN</a>, <a href="#zuse">ZUSE</a></p></section>
+<section class=cmd id="bin" data-name="BIN"><h3>BIN</h3><pre tabindex=0>result = <i class=c>BIN</i>(Value [, Digits])</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer): the number</li>
+<li><em>Digits</em> (Integer): optional; pad with zeros</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the number in binary.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>BIN</i>(<i class=n>10</i>, <i class=n>8</i>)   <i class=r>' 00001010</i></pre><p>See also: <a href="#hex">HEX</a>, <a href="#zuse">ZUSE</a></p></section>
+<section class=cmd id="zuse" data-name="ZUSE"><h3>ZUSE</h3><pre tabindex=0>result = <i class=c>ZUSE</i>(Value [, Digits])</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer): the number</li>
+<li><em>Digits</em> (Integer): optional; pad with zeros</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the number in binary written the way Zuse wrote it, with L for one and 0 for zero. The result can be read back with an &amp;Z literal. kalkülBASIC addition.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ZUSE</i>(<i class=n>9</i>, <i class=n>4</i>)   <i class=r>' L00L</i></pre><p>See also: <a href="#bin">BIN</a></p></section>
+<section class=cmd id="val" data-name="VAL"><h3>VAL</h3><pre tabindex=0>result = <i class=c>VAL</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): text holding a number</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Converts text to a REAL. Leading spaces are skipped. Text that is not a number gives 0, as in BASIC; use PARSEREALL when bad input should be an error.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>VAL</i>(<i class=s>"2.5"</i>) * <i class=n>2</i>   <i class=r>' 5</i></pre><p>See also: <a href="#valint">VALINT</a>, <a href="#parsereall">PARSEREALL</a></p></section>
+<section class=cmd id="valint" data-name="VALINT"><h3>VALINT</h3><pre tabindex=0>result = <i class=c>VALINT</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): text holding a whole number</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Converts text to an INTEGER. &amp;H and &amp;B prefixes are understood. Text that is not a number gives 0.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>VALINT</i>(<i class=s>"&amp;HFF"</i>)   <i class=r>' 255</i></pre><p>See also: <a href="#val">VAL</a>, <a href="#parseintl">PARSEINTL</a></p></section>
+<section class=cmd id="parseintl" data-name="PARSEINTL"><h3>PARSEINTL</h3><pre tabindex=0>result = <i class=c>PARSEINTL</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): text holding a whole number</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p><strong>Leaves:</strong> KErrArgument, KErrOverflow</p>
+<p>Converts text to an INTEGER, like VALINT, but leaves with KErrArgument if the whole string is not a number and with KErrOverflow if it does not fit. Spaces around the number are allowed.</p>
+<pre tabindex=0><i class=k>TRAPD</i> err
+    <i class=k>PRINT</i> <i class=c>PARSEINTL</i>(<i class=s>"12x"</i>)
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>PRINT</i> <i class=c>ERRTEXT</i>(err)   <i class=r>' KErrArgument</i></pre></section>
+<section class=cmd id="parsereall" data-name="PARSEREALL"><h3>PARSEREALL</h3><pre tabindex=0>result = <i class=c>PARSEREALL</i>(String)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>String</em> (String): text holding a number</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p><strong>Leaves:</strong> KErrArgument</p>
+<p>Converts text to a REAL, like VAL, but leaves with KErrArgument if the whole string is not a number.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>PARSEREALL</i>(<i class=s>"6.02e23"</i>)   <i class=r>' 6.02e+23</i></pre></section>
+<section class=cmd id="errtext" data-name="ERRTEXT"><h3>ERRTEXT</h3><pre tabindex=0>result = <i class=c>ERRTEXT</i>(Code)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Code</em> (Integer): an error code</li>
+</ul>
+<p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the name of a system error code, such as &quot;KErrNotFound&quot; for -1, or &quot;error n&quot; for codes without a name.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ERRTEXT</i>(<i class=e>KErrEof</i>)   <i class=r>' KErrEof</i></pre></section>
+<section class=cmd id="platform" data-name="PLATFORM"><h3>PLATFORM</h3><pre tabindex=0>result = <i class=c>PLATFORM</i>()</pre><p><strong>Returns:</strong> String <em>(pure)</em></p>
+<p>Returns the operating system the program was built for: &quot;linux&quot;, &quot;windows&quot;, &quot;macos&quot;, &quot;bsd&quot; or &quot;unknown&quot;.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"built for "</i>; <i class=c>PLATFORM</i>()</pre><hr></section>
+<div class=group><h2 id="numbers">Numbers</h2>
+<p>Functions marked as numeric accept INTEGER or REAL; if any argument is REAL the result is REAL.</p>
+</div>
+<section class=cmd id="abs" data-name="ABS"><h3>ABS</h3><pre tabindex=0>result = <i class=c>ABS</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer or Real): the number</li>
+</ul>
+<p><strong>Returns:</strong> same as Value <em>(pure)</em></p>
+<p>Returns the absolute value. ABS(KMinInteger) panics with KB-ARITH 1, because the result does not fit.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ABS</i>(-<i class=n>7</i>); <i class=s>" "</i>; <i class=c>ABS</i>(-<i class=n>2.5</i>)   <i class=r>' 7 2.5</i></pre></section>
+<section class=cmd id="sgn" data-name="SGN"><h3>SGN</h3><pre tabindex=0>result = <i class=c>SGN</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer or Real): the number</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns -1, 0 or 1 according to the sign of the value.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>SGN</i>(-<i class=n>3.2</i>)   <i class=r>' -1</i></pre></section>
+<section class=cmd id="min" data-name="MIN"><h3>MIN</h3><pre tabindex=0>result = <i class=c>MIN</i>(A, B)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>A</em> (Integer or Real)</li>
+<li><em>B</em> (Integer or Real)</li>
+</ul>
+<p><strong>Returns:</strong> INTEGER, or REAL if either is REAL <em>(pure)</em></p>
+<p>Returns the smaller of two numbers.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>MIN</i>(<i class=n>3</i>, <i class=n>1.5</i>)   <i class=r>' 1.5</i></pre><p>See also: <a href="#max">MAX</a></p></section>
+<section class=cmd id="max" data-name="MAX"><h3>MAX</h3><pre tabindex=0>result = <i class=c>MAX</i>(A, B)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>A</em> (Integer or Real)</li>
+<li><em>B</em> (Integer or Real)</li>
+</ul>
+<p><strong>Returns:</strong> INTEGER, or REAL if either is REAL <em>(pure)</em></p>
+<p>Returns the larger of two numbers.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>MAX</i>(<i class=n>4</i>, <i class=n>9</i>)   <i class=r>' 9</i></pre><p>See also: <a href="#min">MIN</a></p></section>
+<section class=cmd id="sqr" data-name="SQR"><h3>SQR</h3><pre tabindex=0>result = <i class=c>SQR</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real): a number, not negative</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns the square root. SQRT is the same function. A negative value panics with KB-ARITH 4.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>SQR</i>(<i class=n>2</i>)   <i class=r>' 1.4142135623731</i></pre></section>
+<section class=cmd id="sin-cos-tan" data-name="SIN COS TAN"><h3>SIN COS TAN</h3><pre tabindex=0>result = <i class=c>SIN</i>(Radians)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Radians</em> (Real): an angle in radians</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>The trigonometric functions. COS and TAN are written the same way.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>SIN</i>(<i class=e>KPi</i> / <i class=n>2</i>)   <i class=r>' 1</i></pre></section>
+<section class=cmd id="atn" data-name="ATN"><h3>ATN</h3><pre tabindex=0>result = <i class=c>ATN</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns the arc tangent in radians, between -pi/2 and pi/2.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ATN</i>(<i class=n>1</i>) * <i class=n>4</i>   <i class=r>' 3.14159265358979</i></pre><p>See also: <a href="#atan2">ATAN2</a></p></section>
+<section class=cmd id="atan2" data-name="ATAN2"><h3>ATAN2</h3><pre tabindex=0>result = <i class=c>ATAN2</i>(Y, X)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Y</em> (Real)</li>
+<li><em>X</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns the angle of the point (X, Y) in radians, between -pi and pi.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ATAN2</i>(<i class=n>1</i>, -<i class=n>1</i>)</pre></section>
+<section class=cmd id="exp" data-name="EXP"><h3>EXP</h3><pre tabindex=0>result = <i class=c>EXP</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns e raised to the power Value.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>EXP</i>(<i class=n>1</i>)   <i class=r>' 2.71828182845905</i></pre></section>
+<section class=cmd id="log" data-name="LOG"><h3>LOG</h3><pre tabindex=0>result = <i class=c>LOG</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real): a number above zero</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns the natural logarithm. A value of zero or less panics with KB-ARITH 4.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>LOG</i>(<i class=c>EXP</i>(<i class=n>2</i>))   <i class=r>' 2</i></pre></section>
+<section class=cmd id="int" data-name="INT"><h3>INT</h3><pre tabindex=0>result = <i class=c>INT</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Rounds down to the next whole number and returns it as an INTEGER. A value that does not fit an INTEGER panics with KB-ARITH 3.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>INT</i>(<i class=n>2.7</i>); <i class=s>" "</i>; <i class=c>INT</i>(-<i class=n>2.5</i>)   <i class=r>' 2 -3</i></pre><p>See also: <a href="#fix">FIX</a>, <a href="#cint">CINT</a></p></section>
+<section class=cmd id="fix" data-name="FIX"><h3>FIX</h3><pre tabindex=0>result = <i class=c>FIX</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Drops the fraction, rounding toward zero.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>FIX</i>(-<i class=n>2.5</i>)   <i class=r>' -2</i></pre><p>See also: <a href="#int">INT</a>, <a href="#cint">CINT</a></p></section>
+<section class=cmd id="cint" data-name="CINT"><h3>CINT</h3><pre tabindex=0>result = <i class=c>CINT</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Real)</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Rounds to the nearest whole number; halves go away from zero.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>CINT</i>(<i class=n>2.5</i>); <i class=s>" "</i>; <i class=c>CINT</i>(-<i class=n>2.5</i>)   <i class=r>' 3 -3</i></pre><p>See also: <a href="#int">INT</a>, <a href="#fix">FIX</a></p></section>
+<section class=cmd id="creal" data-name="CREAL"><h3>CREAL</h3><pre tabindex=0>result = <i class=c>CREAL</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer or Real)</li>
+</ul>
+<p><strong>Returns:</strong> Real <em>(pure)</em></p>
+<p>Returns the value as a REAL. Rarely needed, since INTEGER becomes REAL by itself.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>CREAL</i>(<i class=n>7</i>) / <i class=n>2</i>   <i class=r>' 3.5</i></pre></section>
+<section class=cmd id="popcount" data-name="POPCOUNT"><h3>POPCOUNT</h3><pre tabindex=0>result = <i class=c>POPCOUNT</i>(Value)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Value</em> (Integer or BITS)</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Returns the number of one bits in the value.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>POPCOUNT</i>(<i class=n>&amp;B1011</i>)   <i class=r>' 3</i></pre></section>
+<section class=cmd id="rgb" data-name="RGB"><h3>RGB</h3><pre tabindex=0>result = <i class=c>RGB</i>(Red, Green, Blue)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Red</em> (Integer): 0 to 255</li>
+<li><em>Green</em> (Integer): 0 to 255</li>
+<li><em>Blue</em> (Integer): 0 to 255</li>
+</ul>
+<p><strong>Returns:</strong> Integer <em>(pure)</em></p>
+<p>Combines three colour components into one colour value for INK.</p>
+<pre tabindex=0><i class=c>INK</i> <i class=c>RGB</i>(<i class=n>255</i>, <i class=n>128</i>, <i class=n>0</i>), -<i class=n>1</i></pre><p>See also: <a href="#ink">INK</a></p></section>
+<section class=cmd id="rnd" data-name="RND"><h3>RND</h3><pre tabindex=0>result = <i class=c>RND</i>()
+result = <i class=c>RND</i>(Range)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Range</em> (Integer): optional; the highest number wanted</li>
+</ul>
+<p><strong>Returns:</strong> REAL without Range, INTEGER with it</p>
+<p>Without an argument, returns a REAL from 0 up to but not including 1. With a Range, returns a whole number from 0 to Range inclusive. The generator is the same on every platform, so a program gives the same numbers each run until RANDOMIZE gives it another seed.</p>
+<pre tabindex=0><i class=c>RANDOMIZE</i> <i class=c>TIMER</i>()
+<i class=k>PRINT</i> <i class=s>"die: "</i>; <i class=c>RND</i>(<i class=n>5</i>) + <i class=n>1</i></pre><p>See also: <a href="#randomize">RANDOMIZE</a></p></section>
+<section class=cmd id="timer" data-name="TIMER"><h3>TIMER</h3><pre tabindex=0>result = <i class=c>TIMER</i>()</pre><p><strong>Returns:</strong> Integer</p>
+<p>Returns the number of milliseconds since the program started.</p>
+<pre tabindex=0><i class=k>DIM</i> t <i class=k>AS</i> <i class=t>INTEGER</i> = <i class=c>TIMER</i>()
+<i class=c>WAIT</i> <i class=n>100</i>
+<i class=k>PRINT</i> <i class=c>TIMER</i>() - t; <i class=s>" ms"</i></pre></section>
+<section class=cmd id="date" data-name="DATE"><h3>DATE</h3><pre tabindex=0>result = <i class=c>DATE</i>()</pre><p><strong>Returns:</strong> String</p>
+<p>Returns today&#39;s date as mm-dd-yyyy. DATE$ is the same.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>DATE$</i>()</pre></section>
+<section class=cmd id="time" data-name="TIME"><h3>TIME</h3><pre tabindex=0>result = <i class=c>TIME</i>()</pre><p><strong>Returns:</strong> String</p>
+<p>Returns the time as hh:mm:ss. TIME$ is the same.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>TIME$</i>()</pre></section>
+<section class=cmd id="command" data-name="COMMAND"><h3>COMMAND</h3><pre tabindex=0>result = <i class=c>COMMAND</i>(Index)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Index</em> (Integer): 0 for the program itself, 1 for the first argument</li>
+</ul>
+<p><strong>Returns:</strong> String</p>
+<p>Returns a command line argument, or an empty string if there is no such argument.</p>
+<pre tabindex=0><i class=k>FOR</i> k = <i class=n>1</i> <i class=k>TO</i> <i class=c>ARGC</i>()
+    <i class=k>PRINT</i> <i class=c>COMMAND$</i>(k)
+<i class=k>NEXT</i></pre><p>See also: <a href="#argc">ARGC</a></p></section>
+<section class=cmd id="argc" data-name="ARGC"><h3>ARGC</h3><pre tabindex=0>result = <i class=c>ARGC</i>()</pre><p><strong>Returns:</strong> Integer</p>
+<p>Returns the number of command line arguments, not counting the program name.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>ARGC</i>(); <i class=s>" argument(s)"</i></pre><p>See also: <a href="#command">COMMAND</a></p>
+<hr></section>
+<div class=group><h2 id="console">Console</h2>
+<p>The text screen is addressed in columns and rows from 0, top left. Colours use 24-bit terminal escape codes; on Windows the program switches the console to accept them. Without SYNC ON everything appears at once; with SYNC ON, drawing goes to a frame buffer that SYNC shows.</p>
+</div>
+<section class=cmd id="cls" data-name="CLS"><h3>CLS</h3><pre tabindex=0><i class=c>CLS</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Clears the screen (or, after SYNC ON, the frame buffer) in the current INK background colour and moves the cursor to the top left.</p>
+<pre tabindex=0><i class=c>CLS</i>
+<i class=k>PRINT</i> <i class=s>"fresh screen"</i></pre><p>See also: <a href="#ink">INK</a></p></section>
+<section class=cmd id="ink" data-name="INK"><h3>INK</h3><pre tabindex=0><i class=c>INK</i> Foreground Color, Background Color</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Foreground Color</em> (Integer): an RGB() value, or -1 for the terminal&#39;s own colour</li>
+<li><em>Background Color</em> (Integer): an RGB() value, or -1</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Sets the colours used by PRINT, TEXT and CLS from now on.</p>
+<pre tabindex=0><i class=c>INK</i> <i class=c>RGB</i>(<i class=n>255</i>, <i class=n>255</i>, <i class=n>0</i>), <i class=c>RGB</i>(<i class=n>0</i>, <i class=n>0</i>, <i class=n>128</i>)
+<i class=k>PRINT</i> <i class=s>"yellow on blue"</i>
+<i class=c>INK</i> -<i class=n>1</i>, -<i class=n>1</i></pre><p>See also: <a href="#rgb">RGB</a></p></section>
+<section class=cmd id="set-cursor" data-name="SET CURSOR"><h3>SET CURSOR</h3><pre tabindex=0><i class=c>SET CURSOR</i> X, Y</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>X</em> (Integer): column</li>
+<li><em>Y</em> (Integer): row</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Moves the PRINT position.</p>
+<pre tabindex=0><i class=c>SET CURSOR</i> <i class=n>10</i>, <i class=n>5</i>
+<i class=k>PRINT</i> <i class=s>"here"</i></pre></section>
+<section class=cmd id="text" data-name="TEXT"><h3>TEXT</h3><pre tabindex=0><i class=c>TEXT</i> X, Y, String</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>X</em> (Integer): column</li>
+<li><em>Y</em> (Integer): row</li>
+<li><em>String</em> (String): the text</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Writes text at a position without moving the PRINT position.</p>
+<pre tabindex=0><i class=c>TEXT</i> <i class=n>0</i>, <i class=n>0</i>, <i class=s>"score: 100"</i></pre></section>
+<section class=cmd id="sync-on" data-name="SYNC ON"><h3>SYNC ON</h3><pre tabindex=0><i class=c>SYNC ON</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Switches to manual refresh. From now on CLS, PRINT and TEXT draw into a frame buffer the size of the terminal, and nothing is shown until SYNC. Only the rows that changed since the last SYNC are sent to the terminal, so animation does not flicker.</p>
+<pre tabindex=0><i class=c>SYNC ON</i>
+<i class=k>DO</i>
+    <i class=c>CLS</i>
+    <i class=c>TEXT</i> <i class=c>RND</i>(<i class=n>70</i>), <i class=c>RND</i>(<i class=n>20</i>), <i class=s>"*"</i>
+    <i class=c>SYNC</i>
+<i class=k>LOOP</i> <i class=k>UNTIL</i> <i class=c>LEN</i>(<i class=c>INKEY</i>()) &gt; <i class=n>0</i></pre><p>See also: <a href="#sync">SYNC</a>, <a href="#sync-off">SYNC OFF</a>, <a href="#sync-rate">SYNC RATE</a></p></section>
+<section class=cmd id="sync-off" data-name="SYNC OFF"><h3>SYNC OFF</h3><pre tabindex=0><i class=c>SYNC OFF</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Shows the frame buffer one last time and returns to immediate output.</p>
+<pre tabindex=0><i class=c>SYNC OFF</i></pre><p>See also: <a href="#sync-on">SYNC ON</a></p></section>
+<section class=cmd id="sync" data-name="SYNC"><h3>SYNC</h3><pre tabindex=0><i class=c>SYNC</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Shows the frame buffer (after SYNC ON) and then waits as long as needed to keep to the SYNC RATE. Without SYNC ON it only flushes output.</p>
+<pre tabindex=0><i class=c>SYNC</i></pre><p>See also: <a href="#sync-on">SYNC ON</a>, <a href="#sync-rate">SYNC RATE</a></p></section>
+<section class=cmd id="sync-rate" data-name="SYNC RATE"><h3>SYNC RATE</h3><pre tabindex=0><i class=c>SYNC RATE</i> Rate</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Rate</em> (Integer): frames per second; 0 for no limit</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Sets the highest number of frames per second SYNC allows. The default is no limit.</p>
+<pre tabindex=0><i class=c>SYNC ON</i>
+<i class=c>SYNC RATE</i> <i class=n>30</i></pre><p>See also: <a href="#sync">SYNC</a></p></section>
+<section class=cmd id="wait" data-name="WAIT"><h3>WAIT</h3><pre tabindex=0><i class=c>WAIT</i> Milliseconds</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Milliseconds</em> (Integer): how long to pause</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Pauses the program. SLEEP is another name for it.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"wait for it"</i>
+<i class=c>WAIT</i> <i class=n>500</i>
+<i class=k>PRINT</i> <i class=s>"now"</i></pre></section>
+<section class=cmd id="wait-key" data-name="WAIT KEY"><h3>WAIT KEY</h3><pre tabindex=0><i class=c>WAIT KEY</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Waits until a key is pressed. The key is consumed.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"press a key"</i>
+<i class=c>WAIT KEY</i></pre><p>See also: <a href="#inkey">INKEY</a></p></section>
+<section class=cmd id="inkey" data-name="INKEY"><h3>INKEY</h3><pre tabindex=0>result = <i class=c>INKEY</i>()</pre><p><strong>Returns:</strong> String</p>
+<p>Returns the next waiting key as a one-character string, or an empty string if no key is waiting. It does not wait. INKEY$ is the same. On a terminal, keys are read without echo; special keys arrive as their escape sequence, one byte per call.</p>
+<pre tabindex=0><i class=k>DO</i>
+    <i class=k>DIM</i> k <i class=k>AS</i> <i class=t>STRING</i> = <i class=c>INKEY</i>()
+    <i class=k>IF</i> k &lt;&gt; <i class=s>""</i> <i class=k>THEN</i> <i class=k>PRINT</i> <i class=s>"you pressed "</i>; k
+<i class=k>LOOP</i> <i class=k>UNTIL</i> k = <i class=s>"q"</i></pre><p>See also: <a href="#wait-key">WAIT KEY</a></p></section>
+<section class=cmd id="screen-width" data-name="SCREEN WIDTH"><h3>SCREEN WIDTH</h3><pre tabindex=0>result = <i class=c>SCREEN WIDTH</i>()</pre><p><strong>Returns:</strong> Integer</p>
+<p>Returns the width of the terminal in columns, or 80 if it cannot be found.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>SCREEN WIDTH</i>(); <i class=s>" x "</i>; <i class=c>SCREEN HEIGHT</i>()</pre><p>See also: <a href="#screen-height">SCREEN HEIGHT</a></p></section>
+<section class=cmd id="screen-height" data-name="SCREEN HEIGHT"><h3>SCREEN HEIGHT</h3><pre tabindex=0>result = <i class=c>SCREEN HEIGHT</i>()</pre><p><strong>Returns:</strong> Integer</p>
+<p>Returns the height of the terminal in rows, or 25 if it cannot be found.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>SCREEN HEIGHT</i>()</pre><p>See also: <a href="#screen-width">SCREEN WIDTH</a></p></section>
+<section class=cmd id="hide-cursor" data-name="HIDE CURSOR"><h3>HIDE CURSOR</h3><pre tabindex=0><i class=c>HIDE CURSOR</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Hides the terminal cursor. It is shown again when the program ends.</p>
+<pre tabindex=0><i class=c>HIDE CURSOR</i></pre><p>See also: <a href="#show-cursor">SHOW CURSOR</a></p></section>
+<section class=cmd id="show-cursor" data-name="SHOW CURSOR"><h3>SHOW CURSOR</h3><pre tabindex=0><i class=c>SHOW CURSOR</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Shows the terminal cursor again.</p>
+<pre tabindex=0><i class=c>SHOW CURSOR</i></pre><p>See also: <a href="#hide-cursor">HIDE CURSOR</a></p></section>
+<section class=cmd id="randomize" data-name="RANDOMIZE"><h3>RANDOMIZE</h3><pre tabindex=0><i class=c>RANDOMIZE</i> Seed</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Seed</em> (Integer): any number</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Starts the random number generator from the given seed. The same seed always gives the same sequence.</p>
+<pre tabindex=0><i class=c>RANDOMIZE</i> <i class=n>1941</i>
+<i class=k>PRINT</i> <i class=c>RND</i>(<i class=n>99</i>)</pre><p>See also: <a href="#rnd">RND</a></p>
+<hr></section>
+<div class=group><h2 id="files">Files</h2>
+<p>Files are numbered from 1 to 64. Commands that can fail leave with a system error code, so routines that use them end in L. A file can be put on the cleanup stack with PUSHL FILE n.</p>
+</div>
+<section class=cmd id="open-to-read" data-name="OPEN TO READ"><h3>OPEN TO READ</h3><pre tabindex=0><i class=c>OPEN TO READ</i> File Number, Filename</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): 1 to 64</li>
+<li><em>Filename</em> (String): the file to read</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrNotFound if the file does not exist, KErrAccessDenied, KErrInUse if the number is already open</p>
+<p>Opens a file for reading.</p>
+<pre tabindex=0><i class=c>OPEN TO READ</i> <i class=n>1</i>, <i class=s>"data.txt"</i>
+<i class=k>PUSHL</i> FILE <i class=n>1</i>
+...
+<i class=k>POPANDDESTROY</i></pre><p>See also: <a href="#read-string">READ STRING</a>, <a href="#close-file">CLOSE FILE</a></p></section>
+<section class=cmd id="open-to-write" data-name="OPEN TO WRITE"><h3>OPEN TO WRITE</h3><pre tabindex=0><i class=c>OPEN TO WRITE</i> File Number, Filename</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): 1 to 64</li>
+<li><em>Filename</em> (String): the file to create</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrAlreadyExists, KErrAccessDenied, KErrInUse, KErrDiskFull</p>
+<p>Creates a file for writing. The file must not exist already: OPEN TO WRITE never overwrites. Delete the old file first, or use OPEN TO APPEND.</p>
+<pre tabindex=0><i class=k>IF</i> <i class=c>FILE EXIST</i>(<i class=s>"out.txt"</i>) <i class=k>THEN</i> <i class=c>DELETE FILE</i> <i class=s>"out.txt"</i>
+<i class=c>OPEN TO WRITE</i> <i class=n>1</i>, <i class=s>"out.txt"</i>
+<i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"hello"</i>
+<i class=c>CLOSE FILE</i> <i class=n>1</i></pre><p>See also: <a href="#open-to-append">OPEN TO APPEND</a>, <a href="#write-string">WRITE STRING</a></p></section>
+<section class=cmd id="open-to-append" data-name="OPEN TO APPEND"><h3>OPEN TO APPEND</h3><pre tabindex=0><i class=c>OPEN TO APPEND</i> File Number, Filename</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): 1 to 64</li>
+<li><em>Filename</em> (String): the file</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrAccessDenied, KErrInUse</p>
+<p>Opens a file for writing at its end, creating it if it does not exist. kalkülBASIC addition.</p>
+<pre tabindex=0><i class=c>OPEN TO APPEND</i> <i class=n>3</i>, <i class=s>"log.txt"</i>
+<i class=c>WRITE STRING</i> <i class=n>3</i>, <i class=c>TIME$</i>() &amp; <i class=s>" started"</i>
+<i class=c>CLOSE FILE</i> <i class=n>3</i></pre><p>See also: <a href="#open-to-write">OPEN TO WRITE</a></p></section>
+<section class=cmd id="read-string" data-name="READ STRING"><h3>READ STRING</h3><pre tabindex=0><i class=c>READ STRING</i> File Number, Variable String</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): an open file</li>
+<li><em>Variable String</em> (String variable): receives the line</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrEof when there is nothing left to read</p>
+<p>Reads the next line into the variable, without its line ending (LF or CR LF).</p>
+<pre tabindex=0><i class=k>DIM</i> line$
+<i class=k>WHILE</i> <i class=k>NOT</i> <i class=c>FILE END</i>(<i class=n>1</i>)
+    <i class=c>READ STRING</i> <i class=n>1</i>, line$
+    <i class=k>PRINT</i> line$
+<i class=k>WEND</i></pre><p>See also: <a href="#file-end">FILE END</a></p></section>
+<section class=cmd id="write-string" data-name="WRITE STRING"><h3>WRITE STRING</h3><pre tabindex=0><i class=c>WRITE STRING</i> File Number, String</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): a file open for writing</li>
+<li><em>String</em> (String): the line</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrWrite if the write fails</p>
+<p>Writes the string and a line feed.</p>
+<pre tabindex=0><i class=c>WRITE STRING</i> <i class=n>1</i>, <i class=s>"one line"</i></pre></section>
+<section class=cmd id="close-file" data-name="CLOSE FILE"><h3>CLOSE FILE</h3><pre tabindex=0><i class=c>CLOSE FILE</i> File Number</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): an open file</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Closes the file. Closing a file number that is not open panics with KB-FILE 1.</p>
+<pre tabindex=0><i class=c>CLOSE FILE</i> <i class=n>1</i></pre></section>
+<section class=cmd id="delete-file" data-name="DELETE FILE"><h3>DELETE FILE</h3><pre tabindex=0><i class=c>DELETE FILE</i> Filename</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Filename</em> (String): the file</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrNotFound, KErrAccessDenied</p>
+<p>Deletes a file.</p>
+<pre tabindex=0><i class=c>DELETE FILE</i> <i class=s>"old.txt"</i></pre></section>
+<section class=cmd id="file-exist" data-name="FILE EXIST"><h3>FILE EXIST</h3><pre tabindex=0>result = <i class=c>FILE EXIST</i>(Filename)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Filename</em> (String)</li>
+</ul>
+<p><strong>Returns:</strong> Boolean</p>
+<p>Returns TRUE if the file exists and can be opened for reading.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>FILE EXIST</i>(<i class=s>"data.txt"</i>)</pre></section>
+<section class=cmd id="file-end" data-name="FILE END"><h3>FILE END</h3><pre tabindex=0>result = <i class=c>FILE END</i>(File Number)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer): an open file</li>
+</ul>
+<p><strong>Returns:</strong> Boolean</p>
+<p>Returns TRUE if nothing is left to read.</p>
+<pre tabindex=0><i class=k>WHILE</i> <i class=k>NOT</i> <i class=c>FILE END</i>(<i class=n>1</i>)
+    <i class=c>READ STRING</i> <i class=n>1</i>, line$
+<i class=k>WEND</i></pre></section>
+<section class=cmd id="file-open" data-name="FILE OPEN"><h3>FILE OPEN</h3><pre tabindex=0>result = <i class=c>FILE OPEN</i>(File Number)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>File Number</em> (Integer)</li>
+</ul>
+<p><strong>Returns:</strong> Boolean</p>
+<p>Returns TRUE if the file number is open.</p>
+<pre tabindex=0><i class=k>IF</i> <i class=c>FILE OPEN</i>(<i class=n>1</i>) <i class=k>THEN</i> <i class=c>CLOSE FILE</i> <i class=n>1</i></pre><hr></section>
+<div class=group><h2 id="memblocks">Memblocks</h2>
+<p>A memblock is a numbered block of raw bytes. Numbers run from 1 to 1024 and positions from 0. Reading or writing outside a block panics with KB-MEM 2. kalkülBASIC adds bit-level access, since Zuse&#39;s data were all built from bits.</p>
+</div>
+<section class=cmd id="make-memblock" data-name="MAKE MEMBLOCK"><h3>MAKE MEMBLOCK</h3><pre tabindex=0><i class=c>MAKE MEMBLOCK</i> Memblock Number, Size in Bytes</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer): 1 to 1024</li>
+<li><em>Size in Bytes</em> (Integer): at least 1</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p><strong>Leaves:</strong> KErrAlreadyExists if the number is taken, KErrArgument for a bad size, KErrNoMemory</p>
+<p>Creates a memblock filled with zero bytes.</p>
+<pre tabindex=0><i class=c>MAKE MEMBLOCK</i> <i class=n>1</i>, <i class=n>256</i>
+<i class=k>PUSHL</i> MEMBLOCK <i class=n>1</i></pre><p>See also: <a href="#delete-memblock">DELETE MEMBLOCK</a></p></section>
+<section class=cmd id="delete-memblock" data-name="DELETE MEMBLOCK"><h3>DELETE MEMBLOCK</h3><pre tabindex=0><i class=c>DELETE MEMBLOCK</i> Memblock Number</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer): an existing memblock</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Frees the memblock. Deleting one that does not exist panics with KB-MEM 1.</p>
+<pre tabindex=0><i class=c>DELETE MEMBLOCK</i> <i class=n>1</i></pre></section>
+<section class=cmd id="memblock-exist" data-name="MEMBLOCK EXIST"><h3>MEMBLOCK EXIST</h3><pre tabindex=0>result = <i class=c>MEMBLOCK EXIST</i>(Memblock Number)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+</ul>
+<p><strong>Returns:</strong> Boolean</p>
+<p>Returns TRUE if the memblock exists.</p>
+<pre tabindex=0><i class=k>IF</i> <i class=c>MEMBLOCK EXIST</i>(<i class=n>1</i>) <i class=k>THEN</i> <i class=c>DELETE MEMBLOCK</i> <i class=n>1</i></pre></section>
+<section class=cmd id="memblock-size" data-name="MEMBLOCK SIZE"><h3>MEMBLOCK SIZE</h3><pre tabindex=0>result = <i class=c>MEMBLOCK SIZE</i>(Memblock Number)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+</ul>
+<p><strong>Returns:</strong> Integer</p>
+<p>Returns the size in bytes.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>MEMBLOCK SIZE</i>(<i class=n>1</i>)</pre></section>
+<section class=cmd id="memblock-byte" data-name="MEMBLOCK BYTE"><h3>MEMBLOCK BYTE</h3><pre tabindex=0>result = <i class=c>MEMBLOCK BYTE</i>(Memblock Number, Position)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Position</em> (Integer): from 0</li>
+</ul>
+<p><strong>Returns:</strong> Integer</p>
+<p>Returns the byte at the position, 0 to 255.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>MEMBLOCK BYTE</i>(<i class=n>1</i>, <i class=n>0</i>)</pre><p>See also: <a href="#write-memblock-byte">WRITE MEMBLOCK BYTE</a></p></section>
+<section class=cmd id="write-memblock-byte" data-name="WRITE MEMBLOCK BYTE"><h3>WRITE MEMBLOCK BYTE</h3><pre tabindex=0><i class=c>WRITE MEMBLOCK BYTE</i> Memblock Number, Position, Byte</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Position</em> (Integer): from 0</li>
+<li><em>Byte</em> (Integer): only the low 8 bits are stored</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Writes one byte.</p>
+<pre tabindex=0><i class=c>WRITE MEMBLOCK BYTE</i> <i class=n>1</i>, <i class=n>0</i>, <i class=n>255</i></pre></section>
+<section class=cmd id="memblock-dword" data-name="MEMBLOCK DWORD"><h3>MEMBLOCK DWORD</h3><pre tabindex=0>result = <i class=c>MEMBLOCK DWORD</i>(Memblock Number, Position)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Position</em> (Integer): from 0</li>
+</ul>
+<p><strong>Returns:</strong> Integer</p>
+<p>Returns the unsigned 32-bit value stored little-endian at the position.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>HEX</i>(<i class=c>MEMBLOCK DWORD</i>(<i class=n>1</i>, <i class=n>4</i>))</pre><p>See also: <a href="#write-memblock-dword">WRITE MEMBLOCK DWORD</a></p></section>
+<section class=cmd id="write-memblock-dword" data-name="WRITE MEMBLOCK DWORD"><h3>WRITE MEMBLOCK DWORD</h3><pre tabindex=0><i class=c>WRITE MEMBLOCK DWORD</i> Memblock Number, Position, DWord</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Position</em> (Integer): from 0</li>
+<li><em>DWord</em> (Integer): only the low 32 bits are stored</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Writes four bytes, least significant first.</p>
+<pre tabindex=0><i class=c>WRITE MEMBLOCK DWORD</i> <i class=n>1</i>, <i class=n>4</i>, <i class=n>&amp;H12345678</i></pre></section>
+<section class=cmd id="memblock-bits" data-name="MEMBLOCK BITS"><h3>MEMBLOCK BITS</h3><pre tabindex=0>result = <i class=c>MEMBLOCK BITS</i>(Memblock Number, Bit Position, Width)</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Bit Position</em> (Integer): from 0; bit k is bit k MOD 8 of byte k \ 8</li>
+<li><em>Width</em> (Integer): 1 to 64</li>
+</ul>
+<p><strong>Returns:</strong> Integer</p>
+<p>Reads Width bits starting at a bit position. The first bit read becomes bit 0 of the result. kalkülBASIC addition.</p>
+<pre tabindex=0><i class=k>PRINT</i> <i class=c>BIN</i>(<i class=c>MEMBLOCK BITS</i>(<i class=n>1</i>, <i class=n>3</i>, <i class=n>5</i>), <i class=n>5</i>)</pre><p>See also: <a href="#write-memblock-bits">WRITE MEMBLOCK BITS</a></p></section>
+<section class=cmd id="write-memblock-bits" data-name="WRITE MEMBLOCK BITS"><h3>WRITE MEMBLOCK BITS</h3><pre tabindex=0><i class=c>WRITE MEMBLOCK BITS</i> Memblock Number, Bit Position, Width, Value</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Memblock Number</em> (Integer)</li>
+<li><em>Bit Position</em> (Integer): from 0</li>
+<li><em>Width</em> (Integer): 1 to 64</li>
+<li><em>Value</em> (Integer): the low Width bits are stored</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Writes Width bits starting at a bit position, leaving the bits around them unchanged. kalkülBASIC addition.</p>
+<pre tabindex=0><i class=c>WRITE MEMBLOCK BITS</i> <i class=n>1</i>, <i class=n>3</i>, <i class=n>5</i>, <i class=n>&amp;B10111</i></pre></section>
+<section class=cmd id="copy-memblock" data-name="COPY MEMBLOCK"><h3>COPY MEMBLOCK</h3><pre tabindex=0><i class=c>COPY MEMBLOCK</i> From, To, PosFrom, PosTo, Bytes</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>From</em> (Integer): source memblock</li>
+<li><em>To</em> (Integer): destination memblock, may be the same</li>
+<li><em>PosFrom</em> (Integer)</li>
+<li><em>PosTo</em> (Integer)</li>
+<li><em>Bytes</em> (Integer): how many bytes</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Copies bytes from one memblock to another. Overlapping ranges in the same memblock are copied correctly.</p>
+<pre tabindex=0><i class=c>COPY MEMBLOCK</i> <i class=n>1</i>, <i class=n>2</i>, <i class=n>0</i>, <i class=n>0</i>, <i class=c>MEMBLOCK SIZE</i>(<i class=n>1</i>)</pre><hr></section>
+<div class=group><h2 id="runtime-control">Runtime control</h2>
+<p>Commands for the scheduler, the cleanup stack and the heap checks.</p>
+</div>
+<section class=cmd id="scheduler-start" data-name="SCHEDULER START"><h3>SCHEDULER START</h3><pre tabindex=0><i class=c>SCHEDULER START</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Runs the active scheduler: waits for requests of active objects to complete and calls their RunL methods, highest priority first, until SCHEDULER STOP. May be nested. See the manual, <a href="manual.html#s10">section 10</a>.</p>
+<pre tabindex=0><i class=c>SCHEDULER START</i></pre><p>See also: <a href="#scheduler-stop">SCHEDULER STOP</a></p></section>
+<section class=cmd id="scheduler-stop" data-name="SCHEDULER STOP"><h3>SCHEDULER STOP</h3><pre tabindex=0><i class=c>SCHEDULER STOP</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Makes the innermost SCHEDULER START return once the current RunL has finished. Panics with KB-SCHED 9 if no scheduler is running.</p>
+<pre tabindex=0><i class=k>IF</i> <i class=f>iDone</i> <i class=k>THEN</i> <i class=c>SCHEDULER STOP</i></pre></section>
+<section class=cmd id="heap-mark" data-name="HEAP MARK"><h3>HEAP MARK</h3><pre tabindex=0><i class=c>HEAP MARK</i></pre><p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Remembers how many C objects are alive. Marks nest, up to 64 deep.</p>
+<pre tabindex=0><i class=c>HEAP MARK</i></pre><p>See also: <a href="#heap-markend">HEAP MARKEND</a></p></section>
+<section class=cmd id="heap-markend" data-name="HEAP MARKEND"><h3>HEAP MARKEND</h3><pre tabindex=0><i class=c>HEAP MARKEND</i> [Expected Leaks]</pre><p><strong>Parameters</strong></p>
+<ul>
+<li><em>Expected Leaks</em> (Integer): optional; how many more objects may be alive than at HEAP MARK, default 0</li>
+</ul>
+<p><strong>Returns:</strong> nothing; this is a statement</p>
+<p>Compares the number of live C objects with the matching HEAP MARK and panics with category ALLOC if the difference is not the expected one. The reason number is the difference.</p>
+<pre tabindex=0><i class=c>HEAP MARK</i>
+<i class=k>DIM</i> s <i class=k>AS</i> <i class=t>CStack</i> = <i class=k>NEWL</i> <i class=t>CStack</i>()
+<i class=k>DELETE</i> s
+<i class=c>HEAP MARKEND</i></pre></section>
+<p id=none hidden>No command has that in its name. The keywords of the language itself, such as PRINT and TRAP, are in <a href=manual.html>the manual</a>.</p>
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

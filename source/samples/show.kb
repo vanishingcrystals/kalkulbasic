@@ -1,0 +1,13 @@
+' show.kb - two mistakes for kbc to find
+
+PLAN Mean(V0 a AS INTEGER, V1 b AS INTEGER) => R0 AS INTEGER
+    a + b => V0
+    V0 \ 2 => R0
+END PLAN
+
+SUB ShowFile(aPath AS STRING)
+    OPEN TO READ 1, aPath
+    CLOSE FILE 1
+END SUB
+
+PRINT Mean(4, 9)

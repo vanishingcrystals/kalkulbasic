@@ -1,0 +1,13 @@
+' gcd.kb - Euclid, with a loop that stops by itself
+
+PLAN Gcd(V0 AS INTEGER, V1 AS INTEGER) => R0 AS INTEGER
+    V0 => Z0
+    V1 => Z1
+    W
+        Z0 > Z1 -> Z0 - Z1 => Z0
+        Z1 > Z0 -> Z1 - Z0 => Z1
+    END W
+    Z0 => R0
+END PLAN
+
+PRINT Gcd(1071, 462)

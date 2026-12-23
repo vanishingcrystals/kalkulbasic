@@ -1,0 +1,11 @@
+readings: 11 2 16 7 21 12 3 17 8 22
+all below 23?    true
+any zero?        false
+even ones        5
+the one over 21  22
+7 among them?    true
+odd (5): 11 7 21 3 17
+over 10: 11 16 21 12 17 22
+backwards: 22 17 12 21 16 11
+sorted?          false
+distinct words: Plan Kalkül Zuse

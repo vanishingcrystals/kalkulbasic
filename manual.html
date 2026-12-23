@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>kalkülBASIC language manual</title>
+<meta name=description content="The complete manual of the kalkülBASIC language: types, plans, W loops, leaves and traps, active objects, ZUSE blocks and the compiler kbc.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/manual.html">
+<meta property=og:title content="kalkülBASIC language manual">
+<meta property=og:description content="The complete manual of the kalkülBASIC language: types, plans, W loops, leaves and traps, active objects, ZUSE blocks and the compiler kbc.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m aria-current=page><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><ul class=books><li><a href="manual.html" aria-current=page>Language manual</a></li><li><a href="runtime.html">Runtime notes</a></li><li><a href="grammar.html">Grammar</a></li></ul><details open><summary>Contents</summary><ul><li><a href="#s1"><span class=n>1</span>Programs and source files</a></li>
+<li><a href="#s2"><span class=n>2</span>Lexical structure</a></li>
+<li><a href="#s3"><span class=n>3</span>Types</a></li>
+<li><a href="#s4"><span class=n>4</span>Variables, constants and enumerations</a></li>
+<li><a href="#s5"><span class=n>5</span>Expressions</a></li>
+<li><a href="#s6"><span class=n>6</span>Statements</a></li>
+<li><a href="#s7"><span class=n>7</span>Routines: SUB, FUNCTION and PLAN</a></li>
+<li><a href="#s8"><span class=n>8</span>User types: T, C, R and M</a></li>
+<li><a href="#s9"><span class=n>9</span>Leaves, traps, the cleanup stack and panics</a></li>
+<li><a href="#s10"><span class=n>10</span>Active objects and the scheduler</a></li>
+<li><a href="#s11"><span class=n>11</span>Zuse&#39;s notation: ZUSE blocks and annotations</a></li>
+<li><a href="#s12"><span class=n>12</span>The command set</a></li>
+<li><a href="#s13"><span class=n>13</span>The preprocessor</a></li>
+<li><a href="#s14"><span class=n>14</span>Using kbc</a></li>
+<li><a href="#s15"><span class=n>15</span>The rules kbc enforces</a></li></ul></details></aside>
+<main id=content>
+<h1 id="kalkülbasic-language-manual">kalkülBASIC Language Manual</h1>
+<p>kalkülBASIC is a compiled BASIC. Next to the usual statements it has
+multi-word commands, plans, bit types and loop forms taken from Konrad Zuse&#39;s
+Plankalkül, and errors that leave and unwind through a cleanup stack. <code>kbc</code>
+translates a program to C and builds a native executable with the C compiler
+you already have.</p>
+<p>This manual describes the language as kbc 0.1 accepts it. Where a sentence
+says &quot;kbc rejects&quot;, the compiler reports an error and builds nothing. Where it
+says &quot;panics&quot;, the program stops at run time with a message.</p>
+<h2 id="s1"><span class=n>1</span> Programs and source files</h2>
+<p>A program is one <code>.kb</code> file plus whatever it includes. Statements outside any
+routine form the main program and run from top to bottom. Routines (<code>SUB</code>,
+<code>FUNCTION</code>, <code>PLAN</code>), types (<code>TYPE</code>, <code>ENUM</code>) and top-level constants may appear
+anywhere in the file; kbc reads all declarations before it compiles any code,
+so nothing needs to be declared before it is used and there is no need for
+<code>DECLARE</code> (it is accepted and ignored at the top level).</p>
+<pre tabindex=0><i class=k>PRINT</i> Twice(<i class=n>21</i>)
+
+<i class=k>FUNCTION</i> Twice(aX <i class=k>AS</i> <i class=t>INTEGER</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>RETURN</i> aX * <i class=n>2</i>
+<i class=k>END</i> <i class=k>FUNCTION</i></pre><p>Source files are UTF-8. A byte order mark is skipped. Lines may end in LF or
+CR LF.</p>
+<h2 id="s2"><span class=n>2</span> Lexical structure</h2>
+<h3 id="s2.1"><span class=n>2.1</span> Lines, statements and comments</h3>
+<p>A statement ends at the end of the line. A colon puts several statements on
+one line. An underscore at the end of a line (after a space) continues the
+statement on the next line.</p>
+<pre tabindex=0>a = <i class=n>1</i> : b = <i class=n>2</i>
+total = a + _
+        b</pre><p>Comments:</p>
+<div class=table tabindex=0><table><thead><tr><th>Form</th><th>Meaning</th></tr></thead><tbody><tr><td><code>' text</code></td><td>to the end of the line</td></tr>
+<tr><td><code>REM text</code></td><td>to the end of the line</td></tr>
+<tr><td><code>/' ... '/</code></td><td>a block comment, may span lines, does not nest</td></tr></tbody></table></div>
+<h3 id="s2.2"><span class=n>2.2</span> Names and case</h3>
+<p>Keywords are not case sensitive: <code>PRINT</code>, <code>Print</code> and <code>print</code> are the same.
+Names you choose are case sensitive: <code>count</code> and <code>Count</code> are two variables.
+The naming rules depend on case: <code>iCount</code> is a field, <code>KCount</code> a constant,
+<code>TCount</code> a type.</p>
+<p>A name starts with a letter or underscore and continues with letters, digits
+and underscores. Letters outside ASCII are allowed (<code>größe</code>). A name may end
+in one of the type suffixes <code>$</code> (STRING), <code>#</code> (REAL) or <code>%</code> (INTEGER); the
+suffix is part of the name.</p>
+<p>A name whose first letter is lower case and whose second is upper case is
+never a keyword. <code>iN</code>, <code>aS</code>, <code>iTo</code> and <code>aIf</code> are ordinary names, so the
+prefixes <code>i</code> (member) and <code>a</code> (argument) can be put in front of any word.</p>
+<p>Inside a <code>TYPE</code>, a method may be given a name that is otherwise a keyword
+(<code>PushL</code>, <code>Pop</code>, <code>Delete</code>). Such a method is called through a dot
+(<code>stack.PushL(1)</code> or <code>THIS.PushL(1)</code>).</p>
+<p><code>W</code> and <code>W0</code> to <code>W5</code> open loops only when they start a statement and are
+followed by <code>(</code> or the end of the statement. Elsewhere they are ordinary
+names. <code>S1.n</code> (for example <code>S1.8</code>) is always read as Zuse&#39;s n-bit type.</p>
+<h3 id="s2.3"><span class=n>2.3</span> Literals</h3>
+<div class=table tabindex=0><table><thead><tr><th>Literal</th><th>Example</th><th>Notes</th></tr></thead><tbody><tr><td>integer</td><td><code>42</code>, <code>-7</code></td><td>64-bit</td></tr>
+<tr><td>hexadecimal</td><td><code>&amp;HFF</code></td><td></td></tr>
+<tr><td>octal</td><td><code>&amp;O17</code></td><td></td></tr>
+<tr><td>binary</td><td><code>&amp;B1010</code></td><td></td></tr>
+<tr><td>Zuse binary</td><td><code>&amp;ZL0L0</code></td><td><code>L</code> for one and <code>0</code> for zero, as Zuse wrote them (= 10)</td></tr>
+<tr><td>real</td><td><code>1.5</code>, <code>.25</code>, <code>3.</code>, <code>6.02e23</code></td><td>64-bit IEEE</td></tr>
+<tr><td>string</td><td><code>"say ""hi"""</code></td><td>a doubled quote is a quote; no escapes</td></tr>
+<tr><td>escaped string</td><td><code>!"tab\there\n"</code></td><td><code>\n \r \t \a \b \f \v \e \0 \\ \" \' \xHH</code></td></tr>
+<tr><td>plain string</td><td><code>$"C:\temp"</code></td><td>never any escapes</td></tr>
+<tr><td>boolean</td><td><code>TRUE</code>, <code>FALSE</code></td><td></td></tr>
+<tr><td>no object</td><td><code>NOTHING</code></td><td></td></tr></tbody></table></div>
+<p><code>\e</code> (ESC, 27) is a kalkülBASIC addition for terminal control codes.</p>
+<h3 id="s2.4"><span class=n>2.4</span> Unicode spellings</h3>
+<p>The mathematical symbols Zuse used can be typed directly. Each has an ASCII
+spelling, which is what the rest of this manual uses.</p>
+<div class=table tabindex=0><table><thead><tr><th>Symbol</th><th>Same as</th><th>Symbol</th><th>Same as</th></tr></thead><tbody><tr><td><code>⇒</code></td><td><code>=&gt;</code></td><td><code>¬</code></td><td><code>NOT</code></td></tr>
+<tr><td><code>→</code></td><td><code>-&gt;</code></td><td><code>∧</code></td><td><code>AND</code></td></tr>
+<tr><td><code>×</code> <code>·</code></td><td><code>*</code> (and <code>x</code> in sizes)</td><td><code>∨</code></td><td><code>OR</code></td></tr>
+<tr><td><code>≠</code></td><td><code>&lt;&gt;</code></td><td><code>∈</code></td><td><code>IN</code></td></tr>
+<tr><td><code>≤</code></td><td><code>&lt;=</code></td><td><code>∀</code></td><td><code>ALL</code></td></tr>
+<tr><td><code>≥</code></td><td><code>&gt;=</code></td><td><code>∃</code></td><td><code>ANY</code></td></tr>
+<tr><td><code>µ</code> <code>μ</code></td><td><code>MU</code></td><td></td><td></td></tr></tbody></table></div>
+<h2 id="s3"><span class=n>3</span> Types</h2>
+<div class=table tabindex=0><table><thead><tr><th>Type</th><th>Values</th><th>Notes</th></tr></thead><tbody><tr><td><code>INTEGER</code></td><td>64-bit signed</td><td>arithmetic is checked: overflow panics</td></tr>
+<tr><td><code>REAL</code></td><td>64-bit floating point</td><td><code>DOUBLE</code> is accepted as a synonym</td></tr>
+<tr><td><code>BOOLEAN</code></td><td><code>TRUE</code>, <code>FALSE</code></td><td></td></tr>
+<tr><td><code>STRING</code></td><td>text of any length</td><td>UTF-8; <code>LEN</code>, <code>MID</code> and <code>INSTR</code> count bytes, <code>ULEN</code> counts characters</td></tr>
+<tr><td><code>TBUF(n)</code></td><td>text of at most n bytes</td><td>storing more panics</td></tr>
+<tr><td><code>BIT</code></td><td>0 or 1</td><td>also written <code>S0</code></td></tr>
+<tr><td><code>BITS(n)</code></td><td>n-bit unsigned word, 1 ≤ n ≤ 64</td><td>also written <code>S1.n</code>; arithmetic wraps</td></tr>
+<tr><td>arrays</td><td>see 4.2</td><td>values, copied on assignment</td></tr>
+<tr><td><code>T</code> types</td><td>records</td><td>values, copied on assignment</td></tr>
+<tr><td><code>C</code> types</td><td>heap objects</td><td>references; created with <code>NEWL</code></td></tr>
+<tr><td><code>R</code> types</td><td>resource handles</td><td>references; created by <code>DIM</code></td></tr>
+<tr><td><code>M</code> types</td><td>interfaces</td><td>references to any object that implements them</td></tr>
+<tr><td><code>ENUM</code> types</td><td>named <code>INTEGER</code> constants</td><td></td></tr></tbody></table></div>
+<h3 id="s3.1"><span class=n>3.1</span> Conversions</h3>
+<p>A value converts silently when no information is lost or when wrapping is the
+point of the target type:</p>
+<div class=table tabindex=0><table><thead><tr><th>From</th><th>To</th><th>How</th></tr></thead><tbody><tr><td>INTEGER, BITS</td><td>REAL</td><td>exactly (up to 2^53)</td></tr>
+<tr><td>BITS</td><td>INTEGER</td><td>zero-extended</td></tr>
+<tr><td>INTEGER, BITS(m)</td><td>BITS(n)</td><td>the low n bits are kept</td></tr>
+<tr><td>BOOLEAN</td><td>BIT</td><td>TRUE is 1</td></tr>
+<tr><td>BIT</td><td>BOOLEAN</td><td>1 is TRUE</td></tr>
+<tr><td>TBUF(n)</td><td>STRING</td><td>always</td></tr>
+<tr><td>STRING</td><td>TBUF(n)</td><td>checked at run time; too long panics</td></tr>
+<tr><td>C object</td><td>its base class or an interface it implements</td><td></td></tr>
+<tr><td>NOTHING</td><td>any object type</td><td></td></tr></tbody></table></div>
+<p>Everything else needs a function. In particular a REAL never becomes an
+INTEGER by itself: kbc rejects <code>DIM n AS INTEGER = 2.5</code> and asks for one of
+<code>INT</code> (round down), <code>FIX</code> (round toward zero) or <code>CINT</code> (round to nearest,
+halves away from zero). Numbers become text with <code>STR</code> or with <code>&amp;</code>, and text
+becomes a number with <code>VAL</code>, <code>VALINT</code> or <code>PARSEINTL</code>.</p>
+<h2 id="s4"><span class=n>4</span> Variables, constants and enumerations</h2>
+<h3 id="s4.1"><span class=n>4.1</span> DIM</h3>
+<pre tabindex=0><i class=k>DIM</i> count <i class=k>AS</i> <i class=t>INTEGER</i>
+<i class=k>DIM</i> name <i class=k>AS</i> <i class=t>STRING</i> = <i class=s>"Zuse"</i>
+<i class=k>DIM</i> a <i class=k>AS</i> <i class=t>INTEGER</i>, b <i class=k>AS</i> <i class=t>REAL</i> = <i class=n>1.5</i>
+<i class=k>DIM</i> <i class=k>AS</i> <i class=t>INTEGER</i> x, y, z            <i class=r>' one type for all names</i>
+<i class=k>DIM</i> title$, ratio#, total%        <i class=r>' type from the suffix</i>
+<i class=k>DIM</i> <i class=k>SHARED</i> gScore <i class=k>AS</i> <i class=t>INTEGER</i>      <i class=r>' top level only: visible in SUBs and FUNCTIONs</i></pre><p>A variable without an initial value starts at 0, <code>FALSE</code>, the empty string,
+<code>NOTHING</code> or a record of such values. <code>DIM</code> is a statement: it runs where it
+stands and resets the variable each time it runs, so a <code>DIM</code> inside a loop
+gives a fresh variable on every pass.</p>
+<p>Names declared in a routine belong to the whole routine (there is no block
+scope), and a name can be declared only once per routine. Variables of the
+main program are not visible inside routines unless declared <code>DIM SHARED</code>.
+Plans cannot see shared variables at all.</p>
+<p>A <code>FOR</code> loop variable that has not been declared is declared as an INTEGER (or
+by its suffix) automatically.</p>
+<h3 id="s4.2"><span class=n>4.2</span> Arrays</h3>
+<p>Arrays are numbered from 0. There are two ways to give the size:</p>
+<pre tabindex=0><i class=k>DIM</i> squares(<i class=n>9</i>) <i class=k>AS</i> <i class=t>INTEGER</i>         <i class=r>' upper bound 9, so 10 elements</i>
+<i class=k>DIM</i> grid(<i class=n>7</i>, <i class=n>7</i>) <i class=k>AS</i> <i class=t>BIT</i>             <i class=r>' 8 by 8</i>
+<i class=k>DIM</i> row <i class=k>AS</i> <i class=n>10</i> × <i class=t>INTEGER</i>           <i class=r>' Zuse: 10 elements (also 10 x INTEGER or 10 * INTEGER)</i>
+<i class=k>DIM</i> board <i class=k>AS</i> <i class=n>8</i> × <i class=n>8</i> × <i class=t>BITS</i>(<i class=n>4</i>)      <i class=r>' an 8 by 8 board of 4-bit values</i>
+<i class=k>DIM</i> list() <i class=k>AS</i> <i class=t>STRING</i>              <i class=r>' no elements yet; size it with REDIM</i></pre><p>Bounds in brackets may be any expression; sizes in the <code>m × T</code> form must be
+constants. Up to four dimensions are allowed. Arrays of narrow <code>BITS(n)</code> are
+packed: <code>BIT</code> and <code>BITS(1)</code> to <code>BITS(8)</code> take one byte per element.</p>
+<pre tabindex=0><i class=k>REDIM</i> list(<i class=n>99</i>)                    <i class=r>' new size, contents reset</i>
+<i class=k>REDIM</i> <i class=k>PRESERVE</i> list(<i class=n>199</i>)          <i class=r>' keep the old contents (one dimension only)</i></pre><p><code>a(i)</code> reads or writes an element. An index outside the array panics. <code>N(a)</code>
+is the number of elements in the first dimension (Zuse&#39;s N), <code>UBOUND(a [, d])</code>
+the highest index of dimension d (default 1), and <code>LBOUND(a [, d])</code> is always
+0.</p>
+<p>Arrays are values. <code>b = a</code> copies all of <code>a</code> into <code>b</code>, and changing <code>b</code>
+afterwards leaves <code>a</code> alone. Arrays passed to a <code>SUB</code> or <code>FUNCTION</code> are passed
+by reference; arrays passed to a <code>PLAN</code> are read-only.</p>
+<h3 id="s4.3"><span class=n>4.3</span> Z values</h3>
+<p>In any routine or in the main program, a name of the form <code>Z</code> followed by
+digits (<code>Z0</code>, <code>Z12</code>) needs no <code>DIM</code>. Its first assignment declares it, with
+the type of the value assigned, as Zuse&#39;s intermediate values did:</p>
+<pre tabindex=0><i class=z>V0</i> * <i class=n>2</i> =&gt; <i class=z>Z0</i>                      <i class=r>' Z0 is now an INTEGER</i>
+<i class=z>Z1</i>[:<i class=n>8.0</i>] = <i class=n>0</i>                      <i class=r>' an annotation can fix the type: Z1 is BITS(8)</i></pre><p>Reading a Z value before anything has been assigned to it is an error.</p>
+<h3 id="s4.4"><span class=n>4.4</span> Constants</h3>
+<pre tabindex=0><i class=k>CONST</i> <i class=e>KMaxItems</i> = <i class=n>100</i>
+<i class=k>CONST</i> <i class=e>KRatio</i> <i class=k>AS</i> <i class=t>REAL</i> = <i class=n>2</i>
+<i class=k>_LIT</i> <i class=e>KAppName</i> = <i class=s>"kalkülBASIC"</i></pre><p>Constant names start with <code>K</code> followed by a capital letter. Numbers and
+booleans are declared with <code>CONST</code>; strings with <code>_LIT</code>. Values must be
+computable when compiling: literals, other constants, and arithmetic,
+comparison and logic on them. Top-level constants are visible everywhere,
+including plans; constants declared inside a routine are local to it.</p>
+<p>kbc predefines the system error codes (<code>KErrNone</code> = 0 down to <code>KErrCommsBreak</code>
+= -48, see <a href="runtime.html">the runtime notes</a>), <code>KRequestPending</code>, the active object priorities
+<code>KPriorityIdle</code> (-100), <code>KPriorityLow</code> (-20), <code>KPriorityStandard</code> (0),
+<code>KPriorityUserInput</code> (10), <code>KPriorityHigh</code> (20), and <code>KMaxInteger</code>,
+<code>KMinInteger</code> and <code>KPi</code>.</p>
+<h3 id="s4.5"><span class=n>4.5</span> Enumerations</h3>
+<pre tabindex=0><i class=k>ENUM</i> <i class=t>TColour</i>
+    <i class=e>ERed</i>                          <i class=r>' 0</i>
+    <i class=e>EGreen</i>                        <i class=r>' 1</i>
+    <i class=e>EBlue</i> = <i class=n>10</i>
+    <i class=e>EViolet</i>                       <i class=r>' 11</i>
+<i class=k>END</i> <i class=k>ENUM</i>
+
+<i class=k>DIM</i> c <i class=k>AS</i> <i class=t>TColour</i> = <i class=e>EGreen</i></pre><p>An enumeration is a T type, so its name starts with <code>T</code>; its members start
+with <code>E</code>. The members are INTEGER constants and the type behaves as INTEGER.</p>
+<h2 id="s5"><span class=n>5</span> Expressions</h2>
+<h3 id="s5.1"><span class=n>5.1</span> Precedence</h3>
+<p>From loosest to tightest:</p>
+<div class=table tabindex=0><table><thead><tr><th>Level</th><th>Operators</th></tr></thead><tbody><tr><td>1</td><td><code>ORELSE</code></td></tr>
+<tr><td>2</td><td><code>ANDALSO</code></td></tr>
+<tr><td>3</td><td><code>OR</code> <code>XOR</code></td></tr>
+<tr><td>4</td><td><code>AND</code></td></tr>
+<tr><td>5</td><td><code>NOT</code> (prefix)</td></tr>
+<tr><td>6</td><td><code>=</code> <code>&lt;&gt;</code> <code>&lt;</code> <code>&gt;</code> <code>&lt;=</code> <code>&gt;=</code> <code>IN</code></td></tr>
+<tr><td>7</td><td><code>SHL</code> <code>SHR</code></td></tr>
+<tr><td>8</td><td><code>&amp;</code></td></tr>
+<tr><td>9</td><td><code>+</code> <code>-</code></td></tr>
+<tr><td>10</td><td><code>MOD</code></td></tr>
+<tr><td>11</td><td><code>\</code></td></tr>
+<tr><td>12</td><td><code>*</code> <code>/</code></td></tr>
+<tr><td>13</td><td>unary <code>-</code> <code>+</code></td></tr>
+<tr><td>14</td><td><code>^</code> (right to left)</td></tr>
+<tr><td>15</td><td>calls, indexing, <code>.field</code>, <code>.n</code>, <code>{bits}</code>, <code>[:annotation]</code></td></tr></tbody></table></div>
+<p>So <code>NOT a = b</code> means <code>NOT (a = b)</code>, and <code>-2 ^ 2</code> is -4.</p>
+<p>Operands, arguments and indices are worked out from left to right, and each
+variable is read where it stands: if <code>Bump()</code> adds 1 to <code>g</code> and returns it,
+<code>g + Bump()</code> with <code>g</code> at 1 is 1 + 2.</p>
+<h3 id="s5.2"><span class=n>5.2</span> Arithmetic</h3>
+<ul>
+<li><code>+ - *</code> on INTEGERs give an INTEGER; overflow panics (<code>KB-ARITH 1</code>).</li>
+<li>If either side is REAL the result is REAL.</li>
+<li>If either side is <code>BITS(n)</code> and the other is an INTEGER or narrower BITS,
+the result is <code>BITS(n)</code> and wraps around modulo 2^n.</li>
+<li><code>/</code> always gives a REAL. <code>7 / 2</code> is 3.5. Dividing a REAL by zero gives
+<code>inf</code> or <code>nan</code>, as IEEE arithmetic does.</li>
+<li><code>\</code> is integer division, rounding toward zero; <code>MOD</code> is the remainder with
+the sign of the left side. Both panic on a zero divisor (<code>KB-ARITH 2</code>)
+and refuse REAL operands.</li>
+<li><code>^</code> raises to a power and always gives a REAL.</li>
+<li><code>SHL</code> and <code>SHR</code> shift; shifting by more than 63 places gives 0 (or -1 for
+<code>SHR</code> of a negative INTEGER, which shifts arithmetically).</li>
+</ul>
+<h3 id="s5.3"><span class=n>5.3</span> Text</h3>
+<p><code>&amp;</code> joins two values into a string, converting numbers and booleans to text
+first: <code>"n = " &amp; 42</code>. <code>+</code> joins two strings only. Strings compare byte by byte
+with the six comparison operators.</p>
+<h3 id="s5.4"><span class=n>5.4</span> Logic and bits</h3>
+<p><code>AND</code>, <code>OR</code>, <code>XOR</code> and <code>NOT</code> are logical on BOOLEANs and bitwise on INTEGERs
+and BITS. Both sides are always evaluated. <code>ANDALSO</code> and <code>ORELSE</code> evaluate the
+right side only when needed and work on conditions.</p>
+<p>A condition (<code>IF</code>, <code>WHILE</code>, <code>-&gt;</code>, <code>UNTIL</code> and so on) may be a BOOLEAN, or a
+number, which counts as true when it is not zero.</p>
+<p>Bit selection works on INTEGER and BITS values:</p>
+<pre tabindex=0>x{<i class=n>3</i>}                  <i class=r>' bit 3, a BIT</i>
+x{<i class=n>7</i>..<i class=n>4</i>}               <i class=r>' bits 7 down to 4, a BITS(4); the bounds must be constants</i>
+<i class=n>5</i> =&gt; x{<i class=n>7</i>..<i class=n>4</i>}          <i class=r>' assignment changes only those bits</i></pre><p>Bit 0 is the least significant. A bit number outside the value panics
+(<code>KB-BITS 1</code>).</p>
+<h3 id="s5.5"><span class=n>5.5</span> Quantifiers</h3>
+<p>Zuse&#39;s list operators range over a one-dimensional array. The name before <code>IN</code>
+is bound to each element in turn, read-only, inside the condition.</p>
+<div class=table tabindex=0><table><thead><tr><th>Form</th><th>Zuse</th><th>Result</th></tr></thead><tbody><tr><td><code>ALL(x IN a : cond)</code></td><td>∀</td><td>TRUE if cond holds for every element (TRUE for an empty array)</td></tr>
+<tr><td><code>ANY(x IN a : cond)</code></td><td>∃</td><td>TRUE if cond holds for at least one</td></tr>
+<tr><td><code>COUNT(x IN a : cond)</code></td><td></td><td>how many elements satisfy cond</td></tr>
+<tr><td><code>THE(x IN a : cond)</code></td><td>´</td><td>the single matching element; panics if none (<code>KB-PLAN 2</code>) or several (<code>KB-PLAN 3</code>) match</td></tr>
+<tr><td><code>HAT(x IN a : cond)</code></td><td>ˆ</td><td>a new array of the matching elements, duplicates removed</td></tr>
+<tr><td><code>HATHAT(x IN a : cond)</code></td><td>ˆˆ</td><td>a new array of the matching elements, in order, duplicates kept</td></tr>
+<tr><td><code>MU(x IN a : cond)</code></td><td>µ</td><td>see below</td></tr>
+<tr><td><code>UM(x IN a : cond)</code></td><td>λ</td><td>MU, walking from the end</td></tr></tbody></table></div>
+<p><code>x IN a</code> on its own is membership: TRUE if some element equals x.</p>
+<p><code>MU</code> belongs inside a <code>W</code> loop. Each time it is evaluated it moves on to the
+next element that satisfies the condition and yields it. When no element is
+left it ends the innermost <code>W</code> loop, as Zuse&#39;s µ delivered <code>Fin</code>. The position
+starts again each time the W loop is entered. <code>MU</code> and <code>UM</code> need an array
+variable of scalars or strings.</p>
+<pre tabindex=0><i class=k>W</i>
+    <i class=k>MU</i>(r <i class=k>IN</i> readings : r &gt; <i class=n>10</i>) =&gt; <i class=z>Z0</i>
+    <i class=k>PRINT</i> <i class=z>Z0</i>
+<i class=k>END</i> <i class=k>W</i></pre><p><code>UM</code> is MU read backwards. Zuse used λ for this operator; the ASCII spelling
+avoids the word LAMBDA, which suggests something else to most programmers.</p>
+<h3 id="s5.6"><span class=n>5.6</span> Other expression forms</h3>
+<ul>
+<li><code>IIF(cond, a, b)</code> is <code>a</code> when cond holds, otherwise <code>b</code>. Only the chosen
+side is evaluated.</li>
+<li><code>NEWL CName(args)</code> and <code>NEWLC CName(args)</code> create objects (<a href="manual.html#s8.4">section 8.4</a>).</li>
+<li><code>THIS</code> is the current object inside a method. <code>BASE.Method(args)</code> calls the
+parent class&#39;s version of a method.</li>
+<li><code>rec.field</code>, <code>obj.iField</code>, <code>obj.Method(args)</code> select fields and call methods.</li>
+<li><code>.n</code> with a number selects a component by position, as Zuse&#39;s K row did:
+<code>p.0</code> is the first field of a record, <code>a.3</code> is <code>a(3)</code>, and <code>MinMax(x, y).1</code>
+is the second result of a plan.</li>
+<li><code>expr[:spec]</code> asserts a type (<a href="manual.html#s11.2">section 11.2</a>).</li>
+</ul>
+<h2 id="s6"><span class=n>6</span> Statements</h2>
+<h3 id="s6.1"><span class=n>6.1</span> Assignment</h3>
+<pre tabindex=0>x = <i class=n>5</i>                    <i class=r>' BASIC: target on the left</i>
+<i class=k>LET</i> x = <i class=n>5</i>                <i class=r>' the same</i>
+x + <i class=n>1</i> =&gt; x               <i class=r>' Zuse: target on the right of the yields sign</i>
+x += <i class=n>1</i>                   <i class=r>' also -= *= /= \= &amp;=</i>
+MinMax(a, b) =&gt; (lo, hi) <i class=r>' a plan's several results spread over several targets</i></pre><p>Strings, arrays and records are assigned by value. Objects (C, R and M types)
+are assigned by reference.</p>
+<p>In every form the value is worked out first, then the place it goes to. In
+<code>a(i) = Load()</code> the routine may even resize <code>a</code>. The place of <code>+=</code> and the
+others is worked out once: <code>a(Pick()) += 1</code> calls <code>Pick</code> one time.</p>
+<h3 id="s6.2"><span class=n>6.2</span> Guarded statements</h3>
+<p><code>cond -&gt; statement</code> runs the statement only when the condition holds. It is
+Zuse&#39;s conditional and the shortest form of IF:</p>
+<pre tabindex=0>x &lt; <i class=n>0</i> -&gt; x = -x
+count = <i class=n>10</i> -&gt; <i class=k>FIN</i></pre><p>Inside a plain <code>W</code> loop a guard that fires also keeps the loop going (section
+6.6).</p>
+<h3 id="s6.3"><span class=n>6.3</span> IF</h3>
+<pre tabindex=0><i class=k>IF</i> x &gt; <i class=n>0</i> <i class=k>THEN</i> <i class=k>PRINT</i> <i class=s>"positive"</i>
+<i class=k>IF</i> x &gt; <i class=n>0</i> <i class=k>THEN</i> <i class=k>PRINT</i> <i class=s>"positive"</i> <i class=k>ELSE</i> <i class=k>PRINT</i> <i class=s>"not positive"</i>
+<i class=k>IF</i> x &gt; <i class=n>0</i> <i class=k>THEN</i> y = <i class=n>1</i> : z = <i class=n>2</i> <i class=k>ELSE</i> y = <i class=n>0</i>
+
+<i class=k>IF</i> x &gt; <i class=n>0</i> <i class=k>THEN</i>
+    ...
+<i class=k>ELSEIF</i> x &lt; <i class=n>0</i> <i class=k>THEN</i>
+    ...
+<i class=k>ELSE</i>
+    ...
+<i class=k>END</i> <i class=k>IF</i>                   <i class=r>' ENDIF is accepted too</i></pre><h3 id="s6.4"><span class=n>6.4</span> SELECT CASE</h3>
+<pre tabindex=0><i class=k>SELECT</i> <i class=k>CASE</i> score
+<i class=k>CASE</i> <i class=n>100</i>
+    <i class=k>PRINT</i> <i class=s>"perfect"</i>
+<i class=k>CASE</i> <i class=n>90</i> <i class=k>TO</i> <i class=n>99</i>, <i class=n>85</i>
+    <i class=k>PRINT</i> <i class=s>"very good"</i>
+<i class=k>CASE</i> <i class=k>IS</i> &lt; <i class=n>50</i>
+    <i class=k>PRINT</i> <i class=s>"try again"</i>
+<i class=k>CASE</i> <i class=k>ELSE</i>
+    <i class=k>PRINT</i> <i class=s>"fine"</i>
+<i class=k>END</i> <i class=k>SELECT</i></pre><p>The selector may be a number, a string or a boolean. It is evaluated once. The
+first matching case runs; there is no fall-through.</p>
+<h3 id="s6.5"><span class=n>6.5</span> Loops from BASIC</h3>
+<pre tabindex=0><i class=k>FOR</i> i = <i class=n>1</i> <i class=k>TO</i> <i class=n>10</i> <i class=k>STEP</i> <i class=n>2</i>     <i class=r>' STEP may be negative; the default is 1</i>
+    ...
+<i class=k>NEXT</i> [i]
+
+<i class=k>WHILE</i> cond
+    ...
+<i class=k>WEND</i>                       <i class=r>' or END WHILE, or ENDWHILE</i>
+
+<i class=k>DO</i> [<i class=k>WHILE</i> cond | <i class=k>UNTIL</i> cond]
+    ...
+<i class=k>LOOP</i> [<i class=k>WHILE</i> cond | <i class=k>UNTIL</i> cond]
+
+<i class=k>REPEAT</i>
+    ...
+<i class=k>UNTIL</i> cond</pre><p><code>FOR</code> evaluates its start, limit and step once. A <code>FOR</code> variable may be
+INTEGER or REAL. <code>DO ... LOOP</code> with no condition repeats until something
+leaves it.</p>
+<h3 id="s6.6"><span class=n>6.6</span> W loops (Wiederholungen)</h3>
+<p>Zuse&#39;s repetition statements. Each is closed by <code>END W</code>.</p>
+<div class=table tabindex=0><table><thead><tr><th>Loop</th><th>Repeats</th><th>Counter</th></tr></thead><tbody><tr><td><code>W</code></td><td>until a pass in which no guarded statement fired</td><td>none</td></tr>
+<tr><td><code>W0(n)</code></td><td>n times</td><td>none</td></tr>
+<tr><td><code>W1(n)</code></td><td>n times</td><td>i = 0, 1, ..., n-1</td></tr>
+<tr><td><code>W2(n)</code></td><td>n times</td><td>i = n-1, ..., 1, 0</td></tr>
+<tr><td><code>W3(a, b)</code></td><td>while i ≤ b</td><td>i = a, a+1, ...</td></tr>
+<tr><td><code>W4(a, b)</code></td><td>while i ≥ b</td><td>i = a, a-1, ...</td></tr>
+<tr><td><code>W5(a, b)</code></td><td>until i reaches b</td><td>i steps from a toward b, b itself excluded</td></tr></tbody></table></div>
+<p>The counter is called <code>i</code> unless the loop names it: <code>W1(10) =&gt; k</code>. It is
+read-only. Inside nested counted loops the inner counter hides the outer one,
+so name them if both are needed.</p>
+<p>The plain <code>W</code> is the one to know. Its body is a set of guarded statements; the
+loop goes round as long as at least one guard fires, so a guarded <code>W</code> reads
+like a set of rewrite rules applied until none applies:</p>
+<pre tabindex=0><i class=k>W</i>
+    <i class=z>Z0</i> &gt; <i class=z>Z1</i> -&gt; <i class=z>Z0</i> - <i class=z>Z1</i> =&gt; <i class=z>Z0</i>
+    <i class=z>Z1</i> &gt; <i class=z>Z0</i> -&gt; <i class=z>Z1</i> - <i class=z>Z0</i> =&gt; <i class=z>Z1</i>
+<i class=k>END</i> <i class=k>W</i>                       <i class=r>' Euclid: stops when Z0 = Z1</i></pre><p>A guard inside a FOR, WHILE or DO loop nested in the W still counts for the W.
+A guard inside a nested W loop belongs to that loop instead (and a counted W
+loop ignores its guards). A plain <code>W</code> with no guard at all runs until <code>FIN</code>,
+<code>EXIT W</code>, a <code>MU</code> running out, <code>RETURN</code> or a leave. kbc rejects a plain W that
+has no guard and no way out.</p>
+<p>The sources do not agree on whether Zuse&#39;s W1(n) stopped at n or at n-1.
+kalkülBASIC counts n passes, 0 to n-1, as the reconstructions by Hovestar and
+Zaneham do.</p>
+<h3 id="s6.7"><span class=n>6.7</span> FIN, EXIT and CONTINUE</h3>
+<ul>
+<li><code>FIN</code> leaves the innermost loop of any kind, like Zuse&#39;s Fin.
+<code>FIN 2</code> leaves two loops, <code>FIN 3</code> three. (The superscript form of Fin is
+not documented in the sources consulted; the count is this language&#39;s.)</li>
+<li><code>EXIT FOR</code>, <code>EXIT DO</code>, <code>EXIT WHILE</code>, <code>EXIT REPEAT</code>, <code>EXIT W</code> leave the
+innermost loop of that kind. <code>EXIT SUB</code>, <code>EXIT FUNCTION</code> and <code>EXIT PLAN</code>
+return from the routine.</li>
+<li><code>CONTINUE</code> starts the next pass of the innermost loop; <code>CONTINUE FOR</code> (and
+so on) of the innermost loop of that kind.</li>
+</ul>
+<h3 id="s6.8"><span class=n>6.8</span> PRINT</h3>
+<pre tabindex=0><i class=k>PRINT</i> <i class=s>"x = "</i>; x          <i class=r>' ; puts items side by side</i>
+<i class=k>PRINT</i> <i class=n>1</i>, <i class=n>2</i>, <i class=n>3</i>            <i class=r>' , moves to the next 14-column zone</i>
+<i class=k>PRINT</i> <i class=s>"no newline"</i>;      <i class=r>' a trailing ; or , keeps the line open</i>
+? <i class=s>"short form"</i></pre><p>Numbers are printed without a leading space in front of non-negative numbers.
+REALs use the shortest form that reads back to the same value, with at most 15
+significant digits (<code>0.1 + 0.2</code> prints <code>0.3</code>). Booleans print as <code>true</code> and
+<code>false</code>. BITS values print in decimal; use <code>BIN</code>, <code>HEX</code> or <code>ZUSE</code> for other
+forms.</p>
+<h3 id="s6.9"><span class=n>6.9</span> INPUT</h3>
+<pre tabindex=0><i class=k>INPUT</i> <i class=s>"Your name"</i>; name$     <i class=r>' prints "Your name? "</i>
+<i class=k>INPUT</i> <i class=s>"Age: "</i>, age           <i class=r>' prints "Age: " (a comma means no question mark)</i>
+<i class=k>INPUT</i> n                      <i class=r>' prints "? "</i>
+<i class=k>INPUT</i> a, b                   <i class=r>' reads one line for each</i></pre><p>Each variable takes one line of input. A number that does not parse reads as
+0. At the end of input the variable receives an empty string or 0.</p>
+<h3 id="s6.10"><span class=n>6.10</span> END</h3>
+<p><code>END</code> stops the program at once, with exit code 0, or with <code>END code</code>. The
+end-of-program object check (<a href="manual.html#s9.6">section 9.6</a>) is skipped.</p>
+<h2 id="s7"><span class=n>7</span> Routines: SUB, FUNCTION and PLAN</h2>
+<h3 id="s7.1"><span class=n>7.1</span> SUB and FUNCTION</h3>
+<pre tabindex=0><i class=k>SUB</i> Greet(aName <i class=k>AS</i> <i class=t>STRING</i>, aTimes <i class=k>AS</i> <i class=t>INTEGER</i>)
+    <i class=k>FOR</i> k = <i class=n>1</i> <i class=k>TO</i> aTimes
+        <i class=k>PRINT</i> <i class=s>"hello, "</i>; aName
+    <i class=k>NEXT</i>
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=k>FUNCTION</i> Area(aW <i class=k>AS</i> <i class=t>REAL</i>, aH <i class=k>AS</i> <i class=t>REAL</i>) <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>RETURN</i> aW * aH
+<i class=k>END</i> <i class=k>FUNCTION</i></pre><p><code>RETURN value</code> returns from a FUNCTION. Assigning to the function&#39;s own name
+sets the result without returning; falling off the end returns the result set
+so far. A FUNCTION may be called as a statement, which discards its result. A
+routine without arguments may be called without brackets, and a SUB may be
+called without brackets around its arguments: <code>Greet "Ada", 2</code>.</p>
+<p>Parameters are passed by value unless marked <code>BYREF</code>. A by-value parameter is
+a local copy the routine may change. Arrays are always passed by reference and
+declared with empty brackets (<code>a()</code>, <code>grid(,)</code> for two dimensions):</p>
+<pre tabindex=0><i class=k>SUB</i> Swap(<i class=k>BYREF</i> aA <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=k>BYREF</i> aB <i class=k>AS</i> <i class=t>INTEGER</i>)
+    <i class=k>DIM</i> t <i class=k>AS</i> <i class=t>INTEGER</i> = aA
+    aA = aB : aB = t
+<i class=k>END</i> <i class=k>SUB</i>
+
+<i class=k>SUB</i> Fill(aList() <i class=k>AS</i> <i class=t>INTEGER</i>, aValue <i class=k>AS</i> <i class=t>INTEGER</i>)
+    <i class=k>FOR</i> k = <i class=n>0</i> <i class=k>TO</i> <i class=k>UBOUND</i>(aList)
+        aList(k) = aValue
+    <i class=k>NEXT</i>
+<i class=k>END</i> <i class=k>SUB</i></pre><p>SUBs and FUNCTIONs may call themselves.</p>
+<h3 id="s7.2"><span class=n>7.2</span> PLAN</h3>
+<p>A plan is a calculation in Plankalkül&#39;s sense. Its header, Zuse&#39;s Randauszug,
+lists the input values and the results:</p>
+<pre tabindex=0><i class=k>PLAN</i> MinMax(<i class=z>V0</i> a <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>V1</i> b <i class=k>AS</i> <i class=t>INTEGER</i>) =&gt; (<i class=z>R0</i> lo <i class=k>AS</i> <i class=t>INTEGER</i>, <i class=z>R1</i> hi <i class=k>AS</i> <i class=t>INTEGER</i>)
+    a =&gt; lo
+    b =&gt; hi
+    a &gt; b -&gt; b =&gt; lo
+    a &gt; b -&gt; a =&gt; hi
+<i class=k>END</i> <i class=k>PLAN</i></pre><ul>
+<li>The inputs are named <code>V0</code>, <code>V1</code>, ... in order, and the results <code>R0</code>,
+<code>R1</code>, ... An alias may follow each slot name (<code>V0 a</code>); both names work.</li>
+<li>Inputs are read-only. kbc rejects any assignment to them.</li>
+<li>Every result must be assigned before the plan ends; if one is not, the
+plan panics (<code>KB-PLAN 1</code>).</li>
+<li>A plan has no side effects. It cannot use shared variables, print, read
+input, call SUBs, FUNCTIONs or methods, create or delete objects, touch the
+cleanup stack, or use impure commands such as <code>RND</code>, <code>TIMER</code> or files.</li>
+<li>Plans may call other plans, but not themselves, directly or through other
+plans (Zuse&#39;s plans had no recursion).</li>
+<li>Plans may use TRAP and LEAVE. A plan that can leave is named with an L like
+any other routine.</li>
+<li>Inputs and results are values: numbers, strings, BITS, records and arrays,
+never objects. Array and record inputs are passed without copying, which is
+safe because the plan cannot change them.</li>
+</ul>
+<p>A plan with one result is used like a function: <code>Max(a, b) + 1</code>. A plan with
+several results is spread with <code>=&gt; (x, y)</code>, or one result is picked with <code>.n</code>:
+<code>MinMax(a, b).0</code>.</p>
+<p>The slot types may also be written in the linear form of the FU Berlin
+implementation (<a href="manual.html#s11.2">section 11.2</a>):</p>
+<pre tabindex=0><i class=k>PLAN</i> Max(<i class=z>V0</i>[:<i class=n>8.0</i>], <i class=z>V1</i>[:<i class=n>8.0</i>]) =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]</pre><h2 id="s8"><span class=n>8</span> User types: T, C, R and M</h2>
+<p>The first letter of a type&#39;s name says what kind of type it is, and kbc
+enforces it: a type name must start with T, C, R or M followed by a capital
+letter.</p>
+<div class=table tabindex=0><table><thead><tr><th>Kind</th><th>Is</th><th>Created by</th><th>Copied</th><th>Destroyed by</th></tr></thead><tbody><tr><td>T</td><td>a value (record)</td><td><code>DIM</code></td><td>yes</td><td>going out of use</td></tr>
+<tr><td>C</td><td>a heap object</td><td><code>NEWL</code> / <code>NEWLC</code></td><td>no, a reference</td><td><code>DELETE</code></td></tr>
+<tr><td>R</td><td>a handle to a resource</td><td><code>DIM</code></td><td>no, a reference</td><td>its <code>Close()</code> method</td></tr>
+<tr><td>M</td><td>an interface</td><td>(implemented by C and R types)</td><td></td><td></td></tr></tbody></table></div>
+<h3 id="s8.1"><span class=n>8.1</span> T types</h3>
+<pre tabindex=0><i class=k>TYPE</i> <i class=t>TPoint</i>
+    x <i class=k>AS</i> <i class=t>REAL</i>
+    y <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>FUNCTION</i> Length() <i class=k>AS</i> <i class=t>REAL</i>
+        <i class=k>RETURN</i> <i class=c>SQR</i>(x * x + y * y)
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>DIM</i> p <i class=k>AS</i> <i class=t>TPoint</i>
+p.x = <i class=n>3</i> : p.y = <i class=n>4</i>
+<i class=k>DIM</i> q <i class=k>AS</i> <i class=t>TPoint</i> = p          <i class=r>' an independent copy</i>
+<i class=k>PRINT</i> p.Length()</pre><p>Fields may be numbers, strings, BITS, other T types and arrays (<code>iItems(9) AS INTEGER</code> or <code>items AS 10 × INTEGER</code>), never objects. T types have no
+destructor and no inheritance. Their methods work on the record they are
+called on and may change it.</p>
+<h3 id="s8.2"><span class=n>8.2</span> C types</h3>
+<pre tabindex=0><i class=k>TYPE</i> <i class=t>CStack</i> <i class=k>EXTENDS</i> <i class=t>CBase</i>
+    <i class=f>iItems</i>(<i class=n>15</i>) <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=f>iTop</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+
+    <i class=k>SUB</i> ConstructL(aFirst <i class=k>AS</i> <i class=t>INTEGER</i>)
+        PushL(aFirst)
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>SUB</i> PushL(aValue <i class=k>AS</i> <i class=t>INTEGER</i>)
+        <i class=f>iTop</i> &gt; <i class=k>UBOUND</i>(<i class=f>iItems</i>) -&gt; <i class=k>LEAVE</i> <i class=e>KErrOverflow</i>
+        <i class=f>iItems</i>(<i class=f>iTop</i>) = aValue
+        <i class=f>iTop</i> += <i class=n>1</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+
+    <i class=k>DESTRUCTOR</i>
+        <i class=k>PRINT</i> <i class=s>"stack gone"</i>
+    <i class=k>END</i> <i class=k>DESTRUCTOR</i>
+<i class=k>END</i> <i class=k>TYPE</i></pre><ul>
+<li>Field names start with <code>i</code> and a capital letter.</li>
+<li><code>EXTENDS</code> names one base class: another C type, <code>CBase</code> (the default) or
+<code>CActive</code> (<a href="manual.html#s10">section 10</a>). Fields and methods are inherited.</li>
+<li>A method with the same name as one in a base class overrides it, and must
+have the same parameters and result type. All methods are virtual.</li>
+<li>Inside a method, fields and other methods can be used without <code>THIS.</code>.
+<code>THIS</code> is the object itself. <code>BASE.Method(...)</code> calls the base class&#39;s
+version.</li>
+<li><code>DESTRUCTOR ... END DESTRUCTOR</code> runs when the object is deleted, followed
+by the destructors of its base classes. A destructor must not leave.</li>
+</ul>
+<h3 id="s8.3"><span class=n>8.3</span> R types</h3>
+<pre tabindex=0><i class=k>TYPE</i> <i class=t>RCounter</i>
+    <i class=f>iCount</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>SUB</i> Add()
+        <i class=f>iCount</i> += <i class=n>1</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> Close()
+        <i class=k>PRINT</i> <i class=s>"closed after "</i>; <i class=f>iCount</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>DIM</i> c <i class=k>AS</i> <i class=t>RCounter</i>            <i class=r>' DIM creates the handle object</i>
+c.Add()
+c.Close()</pre><p>An R type must define <code>SUB Close()</code> and has no destructor. Fields start with
+<code>i</code>. R types cannot use EXTENDS. They are not counted by the heap checks, and
+<code>DELETE</code> refuses them.</p>
+<h3 id="s8.4"><span class=n>8.4</span> Creating and deleting C objects</h3>
+<p>Objects are made in two phases. <code>NEWL CName(args)</code> allocates the object with
+all fields empty, pushes it on the cleanup stack, calls its <code>ConstructL(args)</code>
+method if it has one (the arguments of NEWL are those of ConstructL), and pops
+it again. If ConstructL leaves, the object is destroyed by the cleanup stack
+and the leave goes on. <code>NEWLC</code> does the same but leaves the new object on the
+cleanup stack for the caller to pop.</p>
+<pre tabindex=0><i class=k>DIM</i> s <i class=k>AS</i> <i class=t>CStack</i> = <i class=k>NEWL</i> <i class=t>CStack</i>(<i class=n>1</i>)
+...
+<i class=k>DELETE</i> s</pre><p><code>DELETE</code> runs the destructors and releases the fields. Using an object after
+it was deleted panics (<code>KB-CBASE 3</code>), deleting it twice panics (<code>KB-CBASE 5</code>),
+and using <code>NOTHING</code> as an object panics (<code>KB-CBASE 4</code>). <code>DELETE NOTHING</code> does
+nothing, as <code>delete</code> of a null pointer does in C++.</p>
+<p>Every C object must eventually be deleted. Objects still alive when the
+program ends make it panic with <code>ALLOC</code> (<a href="manual.html#s9.6">section 9.6</a>).</p>
+<h3 id="s8.5"><span class=n>8.5</span> M types (interfaces)</h3>
+<pre tabindex=0><i class=k>TYPE</i> <i class=t>MShape</i>
+    <i class=k>DECLARE</i> <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>TYPE</i> <i class=t>CSquare</i> <i class=k>EXTENDS</i> <i class=t>CBase</i> <i class=k>IMPLEMENTS</i> <i class=t>MShape</i>
+    <i class=f>iSide</i> <i class=k>AS</i> <i class=t>REAL</i>
+    <i class=k>FUNCTION</i> Area() <i class=k>AS</i> <i class=t>REAL</i>
+        <i class=k>RETURN</i> <i class=f>iSide</i> * <i class=f>iSide</i>
+    <i class=k>END</i> <i class=k>FUNCTION</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>SUB</i> Report(aShape <i class=k>AS</i> <i class=t>MShape</i>)
+    <i class=k>PRINT</i> aShape.Area()
+<i class=k>END</i> <i class=k>SUB</i></pre><p>An M type contains only <code>DECLARE SUB</code> and <code>DECLARE FUNCTION</code> lines. A C or R
+type that lists it after <code>IMPLEMENTS</code> must define every declared method with
+the same parameters and result. A variable or parameter of an M type holds any
+object that implements it.</p>
+<h2 id="s9"><span class=n>9</span> Leaves, traps, the cleanup stack and panics</h2>
+<p>kalkülBASIC separates two kinds of failure:</p>
+<ul>
+<li>A <strong>leave</strong> is an expected failure caused by the world outside the program:
+a missing file, a full buffer, bad input. It carries an error code (by
+convention one of the negative <code>KErr...</code> values) and unwinds to the nearest
+<code>TRAP</code>.</li>
+<li>A <strong>panic</strong> is a programming error: an index out of range, a TBUF that
+overflows, a plan result never assigned. It stops the program with a
+category and a reason number. It cannot be trapped.</li>
+</ul>
+<h3 id="s9.1"><span class=n>9.1</span> LEAVE and LEAVEIFERROR</h3>
+<pre tabindex=0><i class=k>LEAVE</i> <i class=e>KErrNotFound</i>
+<i class=k>LEAVEIFERROR</i> code        <i class=r>' leaves with code if code is negative</i></pre><h3 id="s9.2"><span class=n>9.2</span> TRAP and TRAPD</h3>
+<pre tabindex=0><i class=k>TRAPD</i> err                <i class=r>' declares err AS INTEGER</i>
+    LoadSettingsL()
+<i class=k>END</i> <i class=k>TRAP</i>
+<i class=k>IF</i> err &lt;&gt; <i class=e>KErrNone</i> <i class=k>THEN</i> <i class=k>PRINT</i> <i class=s>"could not load: "</i>; <i class=c>ERRTEXT</i>(err)
+
+<i class=k>TRAP</i> err                 <i class=r>' uses an existing INTEGER variable</i>
+    ...
+<i class=k>END</i> <i class=k>TRAP</i></pre><p>The variable is <code>KErrNone</code> (0) if the body ran to its end, or the leave code
+if something in it left. <code>RETURN</code>, <code>FIN</code>, <code>EXIT</code> and <code>CONTINUE</code> may jump out
+of a TRAP body.</p>
+<h3 id="s9.3"><span class=n>9.3</span> The L rule</h3>
+<p>Any routine that can leave must have a name ending in <code>L</code> (or <code>LC</code>, see 9.4).
+A routine can leave if, outside every TRAP in its body, it contains</p>
+<ul>
+<li><code>LEAVE</code> or <code>LEAVEIFERROR</code>,</li>
+<li><code>NEWL</code> or <code>NEWLC</code>,</li>
+<li>a command marked as leaving (<code>OPEN TO READ</code>, <code>MAKE MEMBLOCK</code>, <code>PARSEINTL</code>
+and others, see <a href="commands.html">the command reference</a>), or</li>
+<li>a call to a routine or method whose name ends in <code>L</code> or <code>LC</code>.</li>
+</ul>
+<p>kbc rejects a routine that can leave but is not named so, and names the first
+statement that can leave. It warns about a routine named with an L that cannot
+leave (except <code>ConstructL</code>, <code>RunL</code> and methods that override or implement a
+declared name). Destructors must not leave at all. Because the name carries
+the information, the check needs only one look at each routine.</p>
+<p>The main program may leave; a leave that reaches the top of the program stops
+it with exit code 2 and a message naming the error and the line.</p>
+<p>The upper-case L is what counts: <code>SUB Fill</code> and <code>SUB Install</code> do not end in L,
+<code>SUB CloseALL</code> does.</p>
+<h3 id="s9.4"><span class=n>9.4</span> The cleanup stack</h3>
+<p>A leave unwinds routines without running their remaining code, so anything
+they created would be lost. The cleanup stack holds what must be cleaned up if
+a leave happens:</p>
+<div class=table tabindex=0><table><thead><tr><th>Statement</th><th>Effect</th></tr></thead><tbody><tr><td><code>PUSHL obj</code></td><td>push a C object (deleted on cleanup) or an R handle (closed on cleanup)</td></tr>
+<tr><td><code>PUSHL FILE n</code></td><td>push an open file (closed on cleanup)</td></tr>
+<tr><td><code>PUSHL MEMBLOCK n</code></td><td>push a memblock (deleted on cleanup)</td></tr>
+<tr><td><code>POP [n]</code></td><td>remove the top n items (default 1) without cleaning them up</td></tr>
+<tr><td><code>POPANDDESTROY [n]</code></td><td>remove the top n items and clean them up</td></tr></tbody></table></div>
+<p>When a leave reaches a TRAP, every item pushed since that TRAP began is
+cleaned up, newest first. Strings and references held only in local variables
+are not cleaned up; push what must be destroyed.</p>
+<p>kbc checks the stack&#39;s balance at run time. A routine must return with the
+stack as deep as it found it, and a TRAP body must end that way too; otherwise
+the program panics (<code>KB-CBASE 2</code>). The exception is a FUNCTION whose name ends
+in <code>LC</code>: it must return an object, and that object must be on top of the
+stack, one item deeper than on entry (<code>KB-CBASE 6</code>).</p>
+<pre tabindex=0><i class=k>FUNCTION</i> LoadLC(aPath <i class=k>AS</i> <i class=t>STRING</i>) <i class=k>AS</i> <i class=t>CDocument</i>
+    <i class=k>DIM</i> d <i class=k>AS</i> <i class=t>CDocument</i> = <i class=k>NEWLC</i> <i class=t>CDocument</i>()
+    d.ReadL(aPath)              <i class=r>' if this leaves, d is destroyed</i>
+    <i class=k>RETURN</i> d                    <i class=r>' d stays on the cleanup stack</i>
+<i class=k>END</i> <i class=k>FUNCTION</i>
+
+<i class=k>DIM</i> doc <i class=k>AS</i> <i class=t>CDocument</i> = LoadLC(<i class=s>"notes.txt"</i>)
+doc.Show()
+<i class=k>POPANDDESTROY</i>                   <i class=r>' doc is deleted here</i></pre><h3 id="s9.5"><span class=n>9.5</span> PANIC and ASSERT</h3>
+<pre tabindex=0><i class=k>PANIC</i> <i class=s>"MYAPP"</i>, <i class=n>3</i>                       <i class=r>' category and reason</i>
+<i class=k>ASSERT</i> count &gt;= <i class=n>0</i>                      <i class=r>' panics KB-ASSERT with the line number</i>
+<i class=k>ASSERT</i> count &gt;= <i class=n>0</i>, <i class=s>"MYAPP"</i>, <i class=n>4</i>          <i class=r>' panics with your own category</i></pre><p>Messages from the runtime and the full list of panic categories are in
+<a href="runtime.html">the runtime notes</a>.</p>
+<h3 id="s9.6"><span class=n>9.6</span> Heap checks</h3>
+<p>kalkülBASIC counts the C objects alive (active objects included), so a program
+can check that a piece of code leaves nothing behind:</p>
+<pre tabindex=0><i class=c>HEAP MARK</i>
+RunTheTestL()
+<i class=c>HEAP MARKEND</i>          <i class=r>' panics ALLOC n if n objects made since HEAP MARK are still alive</i>
+<i class=c>HEAP MARKEND</i> <i class=n>1</i>        <i class=r>' expect exactly one survivor</i></pre><p>Marks nest. In addition, a program that reaches its last line with C objects
+still alive panics with <code>ALLOC</code> and the number of objects.</p>
+<h2 id="s10"><span class=n>10</span> Active objects and the scheduler</h2>
+<p>An active object handles events without blocking and without threads. It
+issues a request, marks itself active, and returns; when the request
+completes, the scheduler calls its <code>RunL</code>. All active objects share one thread
+and run one at a time, highest priority first.</p>
+<pre tabindex=0><i class=k>TYPE</i> <i class=t>CBlinker</i> <i class=k>EXTENDS</i> <i class=t>CActive</i>(<i class=e>KPriorityStandard</i>)
+    <i class=f>iTimes</i> <i class=k>AS</i> <i class=t>INTEGER</i>
+    <i class=k>SUB</i> Start()
+        After(<i class=n>500</i>)               <i class=r>' ask for a timer event in 500 ms</i>
+        SetActive()              <i class=r>' and say that a request is outstanding</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> RunL()
+        <i class=f>iTimes</i> += <i class=n>1</i>
+        <i class=k>PRINT</i> <i class=s>"blink "</i>; <i class=f>iTimes</i>; <i class=s>", status "</i>; <i class=f>iStatus</i>
+        <i class=k>IF</i> <i class=f>iTimes</i> &lt; <i class=n>5</i> <i class=k>THEN</i> Start() <i class=k>ELSE</i> <i class=c>SCHEDULER STOP</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>SUB</i> DoCancel()
+    <i class=k>END</i> <i class=k>SUB</i>
+    <i class=k>DESTRUCTOR</i>
+        Cancel()
+    <i class=k>END</i> <i class=k>DESTRUCTOR</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>DIM</i> b <i class=k>AS</i> <i class=t>CBlinker</i> = <i class=k>NEWL</i> <i class=t>CBlinker</i>()
+b.Start()
+<i class=c>SCHEDULER START</i>                  <i class=r>' runs until SCHEDULER STOP</i>
+<i class=k>DELETE</i> b</pre><p>A class that extends <code>CActive</code> (directly or through another class) must define
+<code>SUB RunL()</code> and <code>SUB DoCancel()</code>, and may define <code>FUNCTION RunError(aError AS INTEGER) AS INTEGER</code>. The priority goes in brackets after CActive and is
+inherited by subclasses. Objects join the scheduler when they are created.</p>
+<p>Methods every active object has:</p>
+<div class=table tabindex=0><table><thead><tr><th>Method</th><th>Does</th></tr></thead><tbody><tr><td><code>After(ms)</code></td><td>request a timer completion after ms milliseconds</td></tr>
+<tr><td><code>RequestKey()</code></td><td>request the next key press; iStatus receives its code</td></tr>
+<tr><td><code>Complete(code)</code></td><td>complete the request at once with code</td></tr>
+<tr><td><code>SetActive()</code></td><td>mark a request as outstanding; panics if already active</td></tr>
+<tr><td><code>Cancel()</code></td><td>if active, call DoCancel, set iStatus to KErrCancel and stop being active</td></tr>
+<tr><td><code>IsActive()</code></td><td>TRUE while a request is outstanding</td></tr>
+<tr><td><code>iStatus</code></td><td>the request status: <code>KRequestPending</code> while waiting, then the completion code</td></tr></tbody></table></div>
+<p>A request may be outstanding only once at a time (<code>KB-SCHED 7</code>).</p>
+<p><code>SCHEDULER START</code> runs the event loop until <code>SCHEDULER STOP</code> is executed by
+some RunL. Starts may nest. If a RunL leaves, the scheduler calls RunError
+with the leave code; if RunError returns <code>KErrNone</code> the scheduler carries on,
+otherwise (or if there is no RunError) the program panics (<code>KB-SCHED 2</code>).</p>
+<p>Mistakes the scheduler catches:</p>
+<ul>
+<li><strong>Stray signal</strong> (<code>KB-SCHED 1</code>): a request completed for an object that
+never called <code>SetActive()</code>. This is the commonest mistake with active
+objects.</li>
+<li><strong>Waiting forever</strong> (<code>KB-SCHED 3</code>): no request is outstanding, so nothing
+could ever happen; or an object called SetActive() without issuing a
+request. Rather than hang, the program stops and says why.</li>
+<li><strong>Deleting an active object</strong> (<code>KB-SCHED 4</code>) while a request is
+outstanding. Call <code>Cancel()</code> in its destructor.</li>
+</ul>
+<h2 id="s11"><span class=n>11</span> Zuse&#39;s notation: ZUSE blocks and annotations</h2>
+<h3 id="s11.1"><span class=n>11.1</span> ZUSE blocks</h3>
+<p>Plankalkül was written in two dimensions. The top line holds the expression;
+under each variable letter, the V row gives its number, the K row its
+component index and the S row its structure (type). A ZUSE block accepts that
+layout:</p>
+<pre tabindex=0><i class=k>PLAN</i> Max(<i class=z>V0</i>[:<i class=n>8.0</i>], <i class=z>V1</i>[:<i class=n>8.0</i>]) =&gt; <i class=z>R0</i>[:<i class=n>8.0</i>]
+<i class=k>    ZUSE</i>
+<i class=z>       </i><i class=o>|</i> <i class=z>V</i> =&gt; <i class=z>R</i>
+<i class=z>     V </i><i class=o>|</i><i class=z> 0    0</i>
+<i class=z>     S </i><i class=o>|</i><i class=z> 1.8  1.8</i>
+<i class=z>       </i><i class=o>|</i> <i class=z>R</i> &lt; <i class=z>V</i> -&gt; <i class=z>V</i> =&gt; <i class=z>R</i>
+<i class=z>     V </i><i class=o>|</i><i class=z> 0   1    1    0</i>
+<i class=z>     S </i><i class=o>|</i><i class=z> 1.8 1.8  1.8  1.8</i>
+<i class=k>    END ZUSE</i>
+<i class=k>END</i> <i class=k>PLAN</i></pre><p>Rules:</p>
+<ul>
+<li><code>ZUSE</code> and <code>END ZUSE</code> stand on lines of their own.</li>
+<li>Each row has a label, a <code>|</code>, and its content. An empty label marks an
+expression row; <code>V</code>, <code>K</code> and <code>S</code> rows belong to the expression row above
+them (<code>A</code>, Zuse&#39;s earlier name for the S row, is accepted too).</li>
+<li>In the expression row, the single capital letters <code>V</code>, <code>Z</code> and <code>R</code> are
+variables. The V-row entry that covers the letter&#39;s column gives its
+number. A missing number is an error that names the column.</li>
+<li>A K-row entry adds a component: a number becomes <code>.n</code>, a name becomes
+<code>(name)</code>, and dotted entries such as <code>0.i</code> combine both (<code>.0(i)</code>).</li>
+<li>An S-row entry adds a type annotation: <code>0</code> is a bit, <code>1.n</code> is Zuse&#39;s
+S1.n (n bits), <code>m×1.n</code> an array of m such values; <code>i</code>, <code>r</code>, <code>b</code> and <code>s</code>
+mean INTEGER, REAL, BOOLEAN and STRING.</li>
+<li>Columns are counted in characters, so the rows must be aligned with
+spaces. Tabs are refused.</li>
+</ul>
+<p>Each expression row becomes one ordinary statement, on the line of the
+expression row, so error messages point into the block. <code>kbc -zeilen file.kb</code>
+prints the program with every ZUSE block expanded.</p>
+<p>Zuse&#39;s constants (C) are not supported in ZUSE blocks; use K constants.</p>
+<h3 id="s11.2"><span class=n>11.2</span> Annotations</h3>
+<p><code>name[:spec]</code> states a type in the linear form used by Rojas and his
+colleagues in their 2000 implementation. The spec is one of:</p>
+<div class=table tabindex=0><table><thead><tr><th>Spec</th><th>Type</th></tr></thead><tbody><tr><td><code>0</code></td><td>BIT</td></tr>
+<tr><td><code>n.0</code></td><td>BITS(n); <code>1.0</code> is a single bit</td></tr>
+<tr><td><code>m×n.0</code> (or <code>mxn.0</code>)</td><td>an array of m BITS(n)</td></tr>
+<tr><td><code>i</code>, <code>r</code>, <code>b</code>, <code>s</code></td><td>INTEGER, REAL, BOOLEAN, STRING (kalkülBASIC additions)</td></tr></tbody></table></div>
+<p>On the first assignment to a Z value the annotation declares its type. On plan
+slots without <code>AS</code> it gives their type. Everywhere else kbc checks that the
+value really has that type and reports a mismatch.</p>
+<h2 id="s12"><span class=n>12</span> The command set</h2>
+<p>Command names may be several words long (<code>WRITE MEMBLOCK BYTE</code>), statement
+commands take their arguments without brackets, and functions take them in
+brackets, even when there are none (<code>TIMER()</code>, <code>SCREEN WIDTH()</code>). kbc reads
+the longest run of words that names a command. The one-word statement commands
+(<code>CLS</code>, <code>INK</code>, <code>TEXT</code>, <code>SYNC</code>, <code>WAIT</code>, <code>SLEEP</code>, <code>RANDOMIZE</code>) are recognised
+only at the start of a statement, so the same words remain usable as variable
+names. String functions may be written with or without <code>$</code>: <code>INKEY()</code> and
+<code>INKEY$()</code> are the same.</p>
+<p>The categories are strings, numbers, the console and SYNC frame buffer, files,
+memblocks and runtime control. Every command, with its parameters, result and
+whether it can leave, is listed in <a href="commands.html">the command reference</a>.</p>
+<h2 id="s13"><span class=n>13</span> The preprocessor</h2>
+<p>Lines starting with <code>#</code> are directives:</p>
+<div class=table tabindex=0><table><thead><tr><th>Directive</th><th>Effect</th></tr></thead><tbody><tr><td><code>#INCLUDE "file.kb"</code></td><td>include a file, found relative to the including file, then in <code>-i</code> directories</td></tr>
+<tr><td><code>#INCLUDE ONCE "file.kb"</code></td><td>include it only the first time</td></tr>
+<tr><td><code>#DEFINE NAME</code></td><td>define a symbol (symbols have no values)</td></tr>
+<tr><td><code>#UNDEF NAME</code></td><td>forget it</td></tr>
+<tr><td><code>#IFDEF NAME</code> / <code>#IFNDEF NAME</code></td><td>compile the following lines only if NAME is (not) defined</td></tr>
+<tr><td><code>#ELSE</code>, <code>#ENDIF</code></td><td></td></tr>
+<tr><td><code>#ERROR text</code></td><td>stop compiling with that message</td></tr></tbody></table></div>
+<p>Predefined symbols: <code>__KB__</code>, <code>__KALKULBASIC__</code>, <code>__KB_WINDOWS__</code> or
+<code>__KB_UNIX__</code>, and one of <code>__KB_LINUX__</code>, <code>__KB_MACOS__</code>, <code>__KB_BSD__</code>. They
+describe the target, not the machine kbc runs on. <code>PLATFORM()</code> returns the
+same information at run time: &quot;linux&quot;, &quot;windows&quot;, &quot;macos&quot;, &quot;bsd&quot;.</p>
+<h2 id="s14"><span class=n>14</span> Using kbc</h2>
+<pre tabindex=0>kbc hello.kb                 builds hello (hello.exe on Windows)
+kbc -run hello.kb -- a b     builds in a temporary directory, runs with arguments a b
+kbc -check hello.kb          checks only; no C compiler needed
+kbc -x tool hello.kb         names the executable
+kbc -target win64 hello.kb   cross-builds hello.exe with MinGW-w64
+kbc -emit-c hello.c hello.kb writes the generated C
+kbc -zeilen hello.kb         shows ZUSE blocks in linear form
+kbc -keywords                prints the keyword list for editors
+kbc -help                    lists every option</pre><p>kbc needs a C99 compiler. It uses <code>-cc</code> if given, then the <code>KB_CC</code> environment
+variable, then the first of <code>cc</code>, <code>gcc</code>, <code>clang</code> and <code>tcc</code> it finds. For
+<code>-target win64</code> and <code>win32</code> on a non-Windows machine it looks for
+<code>x86_64-w64-mingw32-gcc</code> and <code>i686-w64-mingw32-gcc</code>. The runtime library is
+built into kbc and compiled together with each program, so nothing else has to
+be installed.</p>
+<p>Diagnostics have the form <code>file.kb(12) error: message</code>, which editors can
+parse. The exit code of kbc is 0 on success and 1 on errors. With <code>-run</code>, it
+is the program&#39;s own exit code.</p>
+<p>Programs exit with 0 normally, 2 after a leave nobody trapped, 3 after a
+panic, and with the given code after <code>END code</code>.</p>
+<h2 id="s15"><span class=n>15</span> The rules kbc enforces</h2>
+<p>Checked when compiling:</p>
+<div class=table tabindex=0><table><thead><tr><th>Rule</th><th>Section</th></tr></thead><tbody><tr><td>Type names start with T, C, R or M and a capital letter</td><td>8</td></tr>
+<tr><td>ENUM names start with T; enumerators with E</td><td>8</td></tr>
+<tr><td>Constants start with K; string constants use <code>_LIT</code></td><td>4</td></tr>
+<tr><td>Fields of C and R types start with i</td><td>8</td></tr>
+<tr><td>A routine that can leave ends in L; one ending in LC returns an object</td><td>9</td></tr>
+<tr><td>Destructors do not leave</td><td>8</td></tr>
+<tr><td>T types have no destructor and hold no objects</td><td>8</td></tr>
+<tr><td>R types define Close() and have no destructor</td><td>8</td></tr>
+<tr><td>M types only declare methods</td><td>8</td></tr>
+<tr><td>Active objects define RunL and DoCancel</td><td>10</td></tr>
+<tr><td>Overrides keep the signature</td><td>8</td></tr>
+<tr><td>Plan inputs are V0, V1, ... and read-only; results are R0, R1, ...</td><td>7</td></tr>
+<tr><td>Plans have no side effects and no recursion</td><td>7</td></tr>
+<tr><td>A plain W loop must be able to end</td><td>6</td></tr>
+<tr><td>MU and UM appear only inside W loops</td><td>6</td></tr>
+<tr><td>A REAL does not become an INTEGER without INT, FIX or CINT</td><td>3</td></tr>
+<tr><td>BYREF arguments are variables; V values are never passed BYREF</td><td>7</td></tr></tbody></table></div>
+<p>Checked while the program runs: array indexes, integer overflow, division by
+zero, TBUF lengths, bit ranges, plan results, THE, cleanup stack balance, LC
+results, deleted and NOTHING objects, leaked objects, file and memblock
+numbers, and the scheduler mistakes of <a href="manual.html#s10">section 10</a>.</p>
+
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

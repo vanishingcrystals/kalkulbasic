@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>kalkülBASIC runtime notes</title>
+<meta name=description content="Exit codes, panic categories, system error codes and memory in programs built with kbc.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/runtime.html">
+<meta property=og:title content="kalkülBASIC runtime notes">
+<meta property=og:description content="Exit codes, panic categories, system error codes and memory in programs built with kbc.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m aria-current=page><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><ul class=books><li><a href="manual.html">Language manual</a></li><li><a href="runtime.html" aria-current=page>Runtime notes</a></li><li><a href="grammar.html">Grammar</a></li></ul><details open><summary>Contents</summary><ul><li><a href="#exit-codes">Exit codes</a></li>
+<li><a href="#messages">Messages</a></li>
+<li><a href="#panic-categories">Panic categories</a></li>
+<li><a href="#system-error-codes">System error codes</a></li>
+<li><a href="#memory">Memory</a></li>
+<li><a href="#text-input-and-output">Text input and output</a></li>
+<li><a href="#the-random-number-generator">The random number generator</a></li></ul></details></aside>
+<main id=content>
+<h1 id="kalkülbasic-runtime-notes">kalkülBASIC Runtime Notes</h1>
+<p>What a compiled program does when it runs: how it stops, what its messages
+mean, which error codes exist, and how memory is handled. The runtime is
+<code>src/kbrt/kbrt.c</code>; kbc compiles it into every program.</p>
+<h2 id="exit-codes">Exit codes</h2>
+<div class=table tabindex=0><table><thead><tr><th>Code</th><th>Meaning</th></tr></thead><tbody><tr><td>0</td><td>the program ran to its end, or executed <code>END</code></td></tr>
+<tr><td>n</td><td><code>END n</code></td></tr>
+<tr><td>2</td><td>a leave reached the top of the program without a TRAP</td></tr>
+<tr><td>3</td><td>a panic</td></tr></tbody></table></div>
+<h2 id="messages">Messages</h2>
+<p>A panic prints its category, its reason number and, for panics raised by the
+runtime, a short explanation, followed by the source line of the statement
+that was running:</p>
+<pre class=says tabindex=0>Panic KB-ARRAY 1: index 10 outside 0..9
+  at game.kb line 42</pre><p>An untrapped leave prints the error code and the line of the LEAVE (or of the
+statement whose command left):</p>
+<pre class=says tabindex=0>Leave KErrNotFound (-1) was not trapped
+  at notes.kb line 7</pre><p>Both go to standard error, after the terminal has been put back in order
+(colours reset, cursor shown, keyboard mode restored). Programs built with
+<code>kbc -nolines</code> do not track lines and leave out the second line.</p>
+<h2 id="panic-categories">Panic categories</h2>
+<p>Panics raised with <code>PANIC</code> and <code>ASSERT</code> use the category and reason the
+program gives. <code>ASSERT</code> without a category uses <code>KB-ASSERT</code>, with the line
+number as the reason. The runtime&#39;s own panics are:</p>
+<div class=table tabindex=0><table><thead><tr><th>Category</th><th>Reason</th><th>Cause</th></tr></thead><tbody><tr><td>KB-ARITH</td><td>1</td><td>INTEGER overflow in <code>+ - *</code>, unary minus, or ABS</td></tr>
+<tr><td></td><td>2</td><td>INTEGER division or MOD by zero</td></tr>
+<tr><td></td><td>3</td><td>INT, FIX or CINT of a REAL too large for an INTEGER</td></tr>
+<tr><td></td><td>4</td><td>SQR of a negative number, LOG of zero or less</td></tr>
+<tr><td>KB-ARRAY</td><td>1</td><td>index outside the array</td></tr>
+<tr><td></td><td>2</td><td>negative array size</td></tr>
+<tr><td></td><td>3</td><td>REDIM PRESERVE on more than one dimension</td></tr>
+<tr><td></td><td>4</td><td>using an array that has no elements yet (<code>DIM a()</code> before REDIM)</td></tr>
+<tr><td></td><td>5</td><td>wrong number of indexes for the array</td></tr>
+<tr><td></td><td>6</td><td>UBOUND of a dimension the array does not have</td></tr>
+<tr><td>KB-BITS</td><td>1</td><td>bit selection outside the value</td></tr>
+<tr><td>KB-DESC</td><td>1</td><td>text longer than a TBUF(n) can hold; the message is &quot;max length (n) exceeded (m)&quot;</td></tr>
+<tr><td>KB-CBASE</td><td>1</td><td>POP or POPANDDESTROY with nothing pushed since the enclosing TRAP</td></tr>
+<tr><td></td><td>2</td><td>a routine or TRAP body ended with the cleanup stack deeper or shallower than it started</td></tr>
+<tr><td></td><td>3</td><td>an object used after DELETE</td></tr>
+<tr><td></td><td>4</td><td>NOTHING used as an object</td></tr>
+<tr><td></td><td>5</td><td>an object deleted twice</td></tr>
+<tr><td></td><td>6</td><td>an LC function returned without its result on top of the cleanup stack</td></tr>
+<tr><td></td><td>7</td><td>an object has no method of that name (an interface call on the wrong object)</td></tr>
+<tr><td></td><td>9</td><td>HEAP MARK nested more than 64 deep, or HEAP MARKEND without HEAP MARK</td></tr>
+<tr><td>KB-PLAN</td><td>1</td><td>a plan ended without assigning one of its results</td></tr>
+<tr><td></td><td>2</td><td>THE found no matching element</td></tr>
+<tr><td></td><td>3</td><td>THE found more than one matching element</td></tr>
+<tr><td>KB-SCHED</td><td>1</td><td>stray signal: a request completed for an object that is not active</td></tr>
+<tr><td></td><td>2</td><td>RunL left and RunError did not return KErrNone (or there is no RunError)</td></tr>
+<tr><td></td><td>3</td><td>the scheduler has nothing to wait for</td></tr>
+<tr><td></td><td>4</td><td>an active object was deleted while active</td></tr>
+<tr><td></td><td>5</td><td>SetActive() on an object that is already active</td></tr>
+<tr><td></td><td>6</td><td>an active object method used on an object that is not one</td></tr>
+<tr><td></td><td>7</td><td>a request issued while another is outstanding</td></tr>
+<tr><td></td><td>8</td><td>SCHEDULER START nested more than 31 deep</td></tr>
+<tr><td></td><td>9</td><td>SCHEDULER STOP while no scheduler is running</td></tr>
+<tr><td>KB-FILE</td><td>1</td><td>file number not open</td></tr>
+<tr><td></td><td>2</td><td>file number outside 1 to 64</td></tr>
+<tr><td></td><td>3</td><td>READ STRING on a file open for writing, or WRITE STRING on one open for reading</td></tr>
+<tr><td>KB-MEM</td><td>1</td><td>memblock does not exist</td></tr>
+<tr><td></td><td>2</td><td>position outside the memblock</td></tr>
+<tr><td></td><td>3</td><td>memblock number outside 1 to 1024</td></tr>
+<tr><td></td><td>4</td><td>bit width outside 1 to 64</td></tr>
+<tr><td></td><td>9</td><td>out of memory (for strings, arrays and objects)</td></tr>
+<tr><td>KB-ARG</td><td>1</td><td>CHR of a value that is not a character</td></tr>
+<tr><td></td><td>2</td><td>RND with a negative range</td></tr>
+<tr><td>ALLOC</td><td>n</td><td>n C objects left alive: at HEAP MARKEND, or when the program ended</td></tr></tbody></table></div>
+<h2 id="system-error-codes">System error codes</h2>
+<p>The leave codes below are the system-wide error codes. All are predefined
+constants, and <code>ERRTEXT</code> returns their names. A program may leave with any
+other number too.</p>
+<div class=table tabindex=0><table><thead><tr><th>Code</th><th>Name</th><th>Code</th><th>Name</th></tr></thead><tbody><tr><td>0</td><td>KErrNone</td><td>-25</td><td>KErrEof</td></tr>
+<tr><td>-1</td><td>KErrNotFound</td><td>-26</td><td>KErrDiskFull</td></tr>
+<tr><td>-2</td><td>KErrGeneral</td><td>-27</td><td>KErrBadDriver</td></tr>
+<tr><td>-3</td><td>KErrCancel</td><td>-28</td><td>KErrBadName</td></tr>
+<tr><td>-4</td><td>KErrNoMemory</td><td>-29</td><td>KErrCommsLineFail</td></tr>
+<tr><td>-5</td><td>KErrNotSupported</td><td>-30</td><td>KErrCommsFrame</td></tr>
+<tr><td>-6</td><td>KErrArgument</td><td>-31</td><td>KErrCommsOverrun</td></tr>
+<tr><td>-7</td><td>KErrTotalLossOfPrecision</td><td>-32</td><td>KErrCommsParity</td></tr>
+<tr><td>-8</td><td>KErrBadHandle</td><td>-33</td><td>KErrTimedOut</td></tr>
+<tr><td>-9</td><td>KErrOverflow</td><td>-34</td><td>KErrCouldNotConnect</td></tr>
+<tr><td>-10</td><td>KErrUnderflow</td><td>-35</td><td>KErrCouldNotDisconnect</td></tr>
+<tr><td>-11</td><td>KErrAlreadyExists</td><td>-36</td><td>KErrDisconnected</td></tr>
+<tr><td>-12</td><td>KErrPathNotFound</td><td>-37</td><td>KErrBadLibraryEntryPoint</td></tr>
+<tr><td>-13</td><td>KErrDied</td><td>-38</td><td>KErrBadDescriptor</td></tr>
+<tr><td>-14</td><td>KErrInUse</td><td>-39</td><td>KErrAbort</td></tr>
+<tr><td>-15</td><td>KErrServerTerminated</td><td>-40</td><td>KErrTooBig</td></tr>
+<tr><td>-16</td><td>KErrServerBusy</td><td>-41</td><td>KErrDivideByZero</td></tr>
+<tr><td>-17</td><td>KErrCompletion</td><td>-42</td><td>KErrBadPower</td></tr>
+<tr><td>-18</td><td>KErrNotReady</td><td>-43</td><td>KErrDirFull</td></tr>
+<tr><td>-19</td><td>KErrUnknown</td><td>-44</td><td>KErrHardwareNotAvailable</td></tr>
+<tr><td>-20</td><td>KErrCorrupt</td><td>-45</td><td>KErrSessionClosed</td></tr>
+<tr><td>-21</td><td>KErrAccessDenied</td><td>-46</td><td>KErrPermissionDenied</td></tr>
+<tr><td>-22</td><td>KErrLocked</td><td>-47</td><td>KErrExtensionNotSupported</td></tr>
+<tr><td>-23</td><td>KErrWrite</td><td>-48</td><td>KErrCommsBreak</td></tr>
+<tr><td>-24</td><td>KErrDisMounted</td><td></td><td></td></tr></tbody></table></div>
+<p><code>KRequestPending</code> (-2147483647) is the value of <code>iStatus</code> while a request is
+outstanding.</p>
+<p>The runtime itself leaves with these codes:</p>
+<div class=table tabindex=0><table><thead><tr><th>Code</th><th>When</th></tr></thead><tbody><tr><td>KErrNotFound</td><td>opening or deleting a file that does not exist</td></tr>
+<tr><td>KErrAccessDenied</td><td>the system refuses access to a file</td></tr>
+<tr><td>KErrAlreadyExists</td><td>OPEN TO WRITE on an existing file; MAKE MEMBLOCK on a number in use</td></tr>
+<tr><td>KErrInUse</td><td>opening a file number that is already open</td></tr>
+<tr><td>KErrDiskFull</td><td>no space when opening a file</td></tr>
+<tr><td>KErrEof</td><td>READ STRING with nothing left to read</td></tr>
+<tr><td>KErrWrite</td><td>WRITE STRING failed</td></tr>
+<tr><td>KErrArgument</td><td>PARSEINTL or PARSEREALL of text that is not a number; MAKE MEMBLOCK with a size below 1</td></tr>
+<tr><td>KErrOverflow</td><td>PARSEINTL of a number too big for an INTEGER</td></tr>
+<tr><td>KErrNoMemory</td><td>MAKE MEMBLOCK could not get the memory</td></tr>
+<tr><td>KErrGeneral</td><td>any other file error</td></tr></tbody></table></div>
+<h2 id="memory">Memory</h2>
+<p>Strings, arrays and objects live on the heap and are reference counted, which
+the program never sees: there is nothing to free by hand except C objects.</p>
+<ul>
+<li><strong>Strings</strong> cannot be changed in place; every operation makes a new string.</li>
+<li><strong>Arrays and records</strong> behave as values. Assignment copies them, including
+the strings and arrays inside them.</li>
+<li><strong>C objects</strong> must be deleted with DELETE. A deleted object leaves a small
+marker behind until the last reference to it is gone, which is how the use
+of a deleted object is detected. Objects that are never deleted are counted
+and reported (ALLOC).</li>
+<li><strong>R handles</strong> go away with their last reference; Close() is where they
+release whatever they stand for.</li>
+</ul>
+<p>Temporary values made while evaluating a statement are released at the end of
+the statement. A leave releases the temporaries of the statements it
+interrupts and cleans up the cleanup stack down to the TRAP. It does not run
+the rest of the unwound routines, so strings and references held only in their
+local variables are not given back; the amount is small and bounded by the
+number of leaves, but a program that leaves millions of times in a loop will
+grow.</p>
+<h2 id="text-input-and-output">Text input and output</h2>
+<p>Output is buffered and flushed before the program waits for input, sleeps,
+waits for a key or ends. <code>PRINT</code> writes UTF-8 as it is. On Windows the program
+sets the console to UTF-8 and switches on its terminal escape codes, which the
+colour and cursor commands use.</p>
+<p><code>INPUT</code> reads a whole line for each variable. Keyboard commands (<code>INKEY</code>,
+<code>WAIT KEY</code>, <code>RequestKey</code>) put the terminal into a mode without line editing or
+echo while the program runs, and restore it at the end, even after a panic.
+When standard input is not a terminal they read from it as it is.</p>
+<h2 id="the-random-number-generator">The random number generator</h2>
+<p><code>RND</code> uses xorshift64*, so the same seed gives the same numbers on every
+platform and with every C compiler. Without <code>RANDOMIZE</code> the seed is fixed.</p>
+
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>

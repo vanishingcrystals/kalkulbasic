@@ -1,0 +1,10 @@
+DIM counter AS BITS(8) = 250
+FOR k = 1 TO 10
+    counter + 1 => counter
+NEXT
+PRINT counter
+
+DIM word AS INTEGER = &HC3
+1 => word{5}
+PRINT BIN(word, 8); " "; BIN(word{7..4}, 4)
+PRINT ZUSE(&ZL0L0, 4)

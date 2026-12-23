@@ -1,0 +1,15 @@
+{
+  "plans": "Five plans: the larger of two values, both at once, the greatest common divisor, a factorial with a counted W loop, and a plan that calls another.",
+  "zeilen": "The same plan in Zuse's two-dimensional layout and in one line.",
+  "bits": "Words of n bits that wrap around, Zuse's way of writing binary with L and 0, and reading or setting single bits.",
+  "readings": "The quantifiers: whether all or any elements meet a condition, how many do, which one does, and which ones do.",
+  "springer": "Where a knight can go, from the condition in Zuse's chess notes of 1941 and 1942.",
+  "hello": "The first program.",
+  "shapes": "The four kinds of type side by side: a T record that copies, C objects with a base class, an M interface and an R handle.",
+  "sieve": "The sieve of Eratosthenes up to ten million, with bounds and overflow checks on. The time is from one run and depends on the machine.",
+  "cleanup": "An error halfway through building an object, and the cleanup stack putting everything back.",
+  "metronome": "Two active objects sharing one scheduler, one of which fails and carries on.",
+  "notes": "Writing and reading a file, and what happens when it already exists or isn't there.",
+  "stars": "A starfield drawn with SYNC ON at 30 frames a second. It ends at a key press, or after five seconds.",
+  "keys": "The keyboard read through an active object, with a clock ticking beside it."
+}

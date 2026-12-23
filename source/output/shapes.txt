@@ -1,0 +1,5 @@
+p = (1, 2), q = (10, 2)
+circle r=1.5, shape at (1, 2): area 7.07
+shape at (10, 2): area 9
+circle with radius -1: KErrArgument
+counter closed at 2

@@ -1,0 +1,15 @@
+SUB ShowFileL(aPath AS STRING)
+    DIM line$
+    OPEN TO READ 1, aPath
+    PUSHL FILE 1
+    WHILE NOT FILE END(1)
+        READ STRING 1, line$
+        PRINT line$
+    WEND
+    POPANDDESTROY
+END SUB
+
+TRAPD err
+    ShowFileL("notes.txt")
+END TRAP
+IF err THEN PRINT "notes.txt: "; ERRTEXT(err)

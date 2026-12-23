@@ -1,0 +1,3 @@
+Hello from kalkülBASIC on linux
+answer:       42
+1 2 3 4 5 

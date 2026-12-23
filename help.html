@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang=en>
+<head>
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width, initial-scale=1">
+<title>Plankton help</title>
+<meta name=description content="Help for the Plankton IDE: keys, editing, projects, building, debugging, settings and the Zelle class library.">
+<link rel=canonical href="https://vanishingcrystals.github.io/kalkulbasic/help.html">
+<meta property=og:title content="Plankton help">
+<meta property=og:description content="Help for the Plankton IDE: keys, editing, projects, building, debugging, settings and the Zelle class library.">
+<meta property=og:image content="https://vanishingcrystals.github.io/kalkulbasic/img/card.png">
+<meta property=og:type content=website>
+<meta name=twitter:card content=summary_large_image>
+<meta name=theme-color content="#c0c0c0">
+<link rel=icon href="img/icon.svg" type="image/svg+xml">
+<link rel=preload href="fonts/routed-gothic-wide.woff2" as=font type="font/woff2" crossorigin>
+<link rel=stylesheet href=style.css>
+</head>
+<body class="doc">
+<a class=skip href="#content">Skip to the text</a>
+<nav class=menu aria-label=Site>
+<a href="./" accesskey=k><b>k</b>alkülBASIC</a>
+<a href="plankton.html" accesskey=p><b>P</b>lankton</a>
+<a href="manual.html" accesskey=m><b>M</b>anual</a>
+<a href="commands.html" accesskey=c><b>C</b>ommands</a>
+<a href="examples.html" accesskey=e><b>E</b>xamples</a>
+<a href="help.html" accesskey=h aria-current=page><b>H</b>elp</a>
+<a href="download.html" accesskey=d><b>D</b>ownload</a>
+<a class=out href="https://github.com/vanishingcrystals/kalkulbasic" accesskey=g><b>G</b>itHub</a>
+</nav>
+<div class=sheet>
+<aside class=side><details open><summary>Plankton</summary><ul><li><a href="#using-plankton">Using Plankton</a></li>
+<li><a href="#keys">Keys</a></li>
+<li><a href="#editing">Editing</a></li>
+<li><a href="#files-and-projects">Files and projects</a></li>
+<li><a href="#building">Building</a></li>
+<li><a href="#running-a-program">Running a program</a></li>
+<li><a href="#debugging">Debugging</a></li>
+<li><a href="#dialog-boxes">Dialog boxes</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#what-is-installed-where">What is installed where</a></li></ul></details><details open><summary>Zelle</summary><ul><li><a href="#zelle-class-library">Zelle class library</a></li>
+<li><a href="#cstrlist">CStrList</a></li>
+<li><a href="#rtextfile">RTextFile</a></li>
+<li><a href="#tstopwatch-and-formatms">TStopwatch and FormatMs</a></li>
+<li><a href="#cperiodic">CPeriodic</a></li>
+<li><a href="#menus-notes-and-soft-keys">Menus, notes and soft keys</a></li></ul></details></aside>
+<main id=content>
+<h1>Plankton help</h1><p>The same text as in the IDE, where F1 opens it at the word under the caret.</p><h2 id="using-plankton">Using Plankton</h2><p>Plankton is an editor, a build tool and a debugger for kalkülBASIC programs.  Everything it needs comes with it: the kbc compiler, the Tiny C Compiler, GDB and the Zelle class library.  It does not use any compiler or tool already installed on the machine, unless you ask a project to build with GCC.</p><p>The screen, from the top:</p><div class=table tabindex=0><table class=defs><tbody><tr><td>title pane</td><td>the program, the open file and the build configuration</td></tr>
+<tr><td>document tabs</td><td>one tab for each open file, at most eight</td></tr>
+<tr><td>menu bar</td><td>F10 or Alt+letter</td></tr>
+<tr><td>toolbar</td><td>the commands used most; hold the mouse over a button to see what it does on the status line</td></tr>
+<tr><td>edit window</td><td>the current file</td></tr>
+<tr><td>project window</td><td>the project's files, or the outline of the file</td></tr>
+<tr><td>message window</td><td>compiler messages, the build log, the debugger and GDB</td></tr>
+<tr><td>status line</td><td>hints, code tips, line and column</td></tr>
+<tr><td>key line</td><td>Options on the left, Exit or Back on the right</td></tr></tbody></table></div><p>F6 moves between the edit, project and message windows.  F5 zooms the edit window to the whole screen and back.</p><p>To start, press F3 and open one of the programs in the examples folder, then press Ctrl+F9.  Plankton builds the program and runs it in a console window of its own.</p><h2 id="keys">Keys</h2><h3>Files</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>F2</td><td>save</td></tr>
+<tr><td>F3</td><td>open</td></tr>
+<tr><td>Alt+F3</td><td>close</td></tr>
+<tr><td>Ctrl+N</td><td>new file</td></tr>
+<tr><td>Ctrl+Shift+N</td><td>new project</td></tr>
+<tr><td>Ctrl+Shift+O</td><td>open project</td></tr>
+<tr><td>Ctrl+Shift+S</td><td>save all</td></tr>
+<tr><td>Alt+X</td><td>exit</td></tr></tbody></table></div><h3>Editing</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>Alt+Backspace</td><td>undo</td></tr>
+<tr><td>Ctrl+Y</td><td>redo</td></tr>
+<tr><td>Shift+Del</td><td>cut</td></tr>
+<tr><td>Ctrl+Ins</td><td>copy</td></tr>
+<tr><td>Shift+Ins</td><td>paste</td></tr>
+<tr><td>Ctrl+Del</td><td>delete the selection</td></tr>
+<tr><td>Ctrl+A</td><td>select all</td></tr>
+<tr><td>Tab, Shift+Tab</td><td>indent or outdent the selected lines</td></tr>
+<tr><td>Ctrl+K</td><td>comment or uncomment the selected lines</td></tr>
+<tr><td>Ctrl+D</td><td>duplicate the line</td></tr>
+<tr><td>Ctrl+Shift+L</td><td>delete the line</td></tr>
+<tr><td>Ctrl+Space</td><td>complete the word</td></tr>
+<tr><td>Ctrl+Shift+Space</td><td>show the code tip again</td></tr>
+<tr><td>Ins</td><td>insert or overwrite</td></tr></tbody></table></div><p>The usual Ctrl+Z, Ctrl+X, Ctrl+C and Ctrl+V work as well.</p><h3>Searching</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>Ctrl+F</td><td>find</td></tr>
+<tr><td>Ctrl+R</td><td>replace</td></tr>
+<tr><td>Ctrl+L</td><td>search again</td></tr>
+<tr><td>Ctrl+Shift+F</td><td>find in files</td></tr>
+<tr><td>Ctrl+G</td><td>go to line</td></tr>
+<tr><td>F12</td><td>go to the declaration of the word under the caret</td></tr>
+<tr><td>Ctrl+Enter</td><td>open the file named in an #INCLUDE line</td></tr>
+<tr><td>Ctrl+B</td><td>set or clear a bookmark</td></tr>
+<tr><td>Shift+F2</td><td>next bookmark</td></tr>
+<tr><td>Alt+F7, Alt+F8</td><td>previous and next error</td></tr></tbody></table></div><h3>Building and running</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>Alt+F9</td><td>check the program without building it</td></tr>
+<tr><td>F9</td><td>make (build what has changed)</td></tr>
+<tr><td>Shift+F9</td><td>build everything</td></tr>
+<tr><td>Ctrl+F9</td><td>run, or carry on after a breakpoint</td></tr>
+<tr><td>Ctrl+F2</td><td>stop the program or the debugger</td></tr></tbody></table></div><h3>Debugging</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>F11</td><td>start debugging</td></tr>
+<tr><td>F4</td><td>run to the line with the caret</td></tr>
+<tr><td>F7</td><td>trace into</td></tr>
+<tr><td>F8</td><td>step over</td></tr>
+<tr><td>Shift+F8</td><td>step out</td></tr>
+<tr><td>Ctrl+F8</td><td>set or clear a breakpoint</td></tr>
+<tr><td>Ctrl+F7</td><td>add a watch</td></tr>
+<tr><td>Ctrl+F4</td><td>evaluate an expression</td></tr>
+<tr><td>Ctrl+F3</td><td>call stack</td></tr>
+<tr><td>Ctrl+Break</td><td>pause the program</td></tr></tbody></table></div><h3>Windows</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>F5</td><td>zoom</td></tr>
+<tr><td>F6</td><td>next window</td></tr>
+<tr><td>Ctrl+Tab</td><td>next document</td></tr>
+<tr><td>Ctrl+Shift+Tab</td><td>previous document</td></tr>
+<tr><td>Alt+1 .. Alt+8</td><td>document 1 to 8</td></tr>
+<tr><td>F10</td><td>menu</td></tr>
+<tr><td>Right button</td><td>the Options pop-up</td></tr></tbody></table></div><h3>Help</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>F1</td><td>help on the word under the caret, or on the window</td></tr>
+<tr><td>Shift+F1</td><td>index</td></tr>
+<tr><td>Alt+F1</td><td>back to the previous topic</td></tr>
+<tr><td>Ctrl+F1</td><td>topic search</td></tr></tbody></table></div><h2 id="editing">Editing</h2><p>The caret is an underline in insert mode and a block in overwrite mode. Ins switches between them.</p><p>Files are kept as UTF-8.  A file with Windows line ends is saved with Windows line ends, and one with Unix line ends keeps those.  Tabs in a file are turned into four spaces when it is opened.</p><h3>Indenting</h3><p>Enter keeps the indent of the line above.  After a line that opens a block (SUB, FUNCTION, PLAN, TYPE, IF ... THEN, FOR, WHILE, DO, W, TRAP and so on) the new line is indented one step more, and a line that closes one (END SUB, NEXT, WEND, LOOP, END W ...) moves back when you type it.  Both can be turned off in <a href="#dialog-boxes">Environment options</a>.</p><h3>Completion and code tips</h3><p>After three letters of a name Plankton offers to complete it from the keywords, the commands, and the names declared in the open files and the project.  Up and Down choose, Enter or Tab takes the word, Esc closes the list.  Ctrl+Space opens the list at any time.  Commands of several words, such as <code>WRITE MEMBLOCK BYTE</code>, are completed as a whole.</p><p>When you type the bracket or the space after a command or a function, its parameters appear under the line and on the status line, with the one you are typing in bold.  They stay on the status line until the statement is finished.</p><h3>Bookmarks and breakpoints</h3><p>Ctrl+B marks a line; Shift+F2 goes to the next mark.  Bookmarks and breakpoints are remembered with the file.</p><h3>Eight documents</h3><p>At most eight files can be open at once.  Close one (Alt+F3) to open another.</p><h2 id="files-and-projects">Files and projects</h2><p>A single .kb file can be built and run without a project.  Its objects go in a temporary folder and the program is built next to the source file.</p><p>A project is a .kbp file in the folder of the program.  Make one with File, New project (Ctrl+Shift+N); Plankton writes the project file and a first source file from the template you choose.</p><p>A project file is plain text, one setting a line:</p><pre tabindex=0>// Hello.kbp
+PROJECT       Hello
+TARGET        hello.exe
+
+SOURCEPATH    .
+SOURCE        hello.kb
+SOURCE        util.kb
+
+USERINCLUDE   inc
+MACRO         TRACE
+
+COMPILER      TCC
+OPTIMISE      2
+CONFIG        Debug
+OPTION        MODULES ON
+OPTION        CHECKONSAVE ON
+ARGS          -v notes.txt</pre><p>The first SOURCE is the main program.  The other files are #INCLUDEd by it; listing them in the project puts them in the project window and in Find in files.  USERINCLUDE folders are searched for #INCLUDE files, and each MACRO is defined for #IFDEF, as <code>kbc -d</code> would.  Lines Plankton does not know are kept and written back unchanged.</p><p>A project builds into folders next to the project file:</p><pre tabindex=0>bin\debug\hello.exe        bin\release\hello.exe
+obj\debug\                 obj\release\</pre><p>The project window lists the sources, include folders, documents and the output file.  Enter opens the file under the bar.  The Outline tab lists the SUBs, FUNCTIONs, PLANs, TYPEs and constants of the current file.</p><h2 id="building">Building</h2><p>Alt+F9  Check     kbc reads the program and reports errors; nothing is</p><p>                  built.  Fast enough to use all the time.</p><p>F9      Make      builds the program.  With OPTION MODULES ON only the</p><p>                  files changed since the last build are compiled again.</p><p>Shift+F9 Build all  compiles every file again.</p><p>Build, Clean deletes the objects and the program of the current configuration.</p><h3>Configurations</h3><p>Debug builds have the line information GDB needs and keep every check of the runtime.  Release builds are optimised (-O1 to -O3, chosen in Project options).  Switch with Build, Debug or Build, Release; the title pane shows the one in use.</p><h3>Compilers</h3><p>Programs are built for 64-bit Windows.  TinyCC comes with Plankton and compiles in a moment.  A project can be set to use GCC instead (Project, Options), which makes faster programs but has to be on the PATH.</p><h3>Messages</h3><p>Errors and warnings go to the Messages tab.  Enter or a double click on a message opens the file at that line, and Alt+F7 and Alt+F8 go through them from the editor.  The full output of kbc and the C compiler is in the Build tab.</p><p>With OPTION CHECKONSAVE ON in the project, every save is followed by a check in the background, and the lines with errors are underlined.</p><h2 id="running-a-program">Running a program</h2><p>Ctrl+F9 builds the program if anything has changed and runs it in a console window of its own.  When the program ends the window shows its exit code and waits for a key, so the output can be read.</p><p>If there are breakpoints, Ctrl+F9 runs the program under the debugger and stops at the first one.  Without breakpoints it runs at full speed.</p><p>Run, Arguments sets the command line for the program.  For a project the arguments are saved in the project file (ARGS).</p><p>When a program panics or leaves without a trap, Plankton puts the message in the Messages tab and opens the file at the line where it happened.  The panic codes are listed in <a href="runtime.html#panic-categories">Panic categories</a>.</p><p>Ctrl+F2 stops a program that is still running.  One program runs at a time; while one is running, Run only says so.</p><h2 id="debugging">Debugging</h2><p>Plankton debugs with GDB.  The program has to be built in the Debug configuration; Plankton does this itself when you start debugging.</p><p>F11 starts the program and stops at its first line.  F4 runs to the line with the caret.  Ctrl+F8 sets a breakpoint, shown in red.  The line about to run is shown in green.</p><pre tabindex=0>F7         trace into: go into the <i class=k>SUB</i> or <i class=k>FUNCTION</i> being called
+F8         step over: run the whole line
+Shift+F8   step out: run to the end of the current routine
+Ctrl+F9    carry on to the next breakpoint
+Ctrl+F2    stop</pre><p>The Debug tab shows the call stack on the left and the local variables and watches on the right.  Choosing a line of the call stack shows that routine's variables and source line.  Ctrl+F7 adds a watch; Ctrl+F4 evaluates an expression once.  Expressions are written with kalkülBASIC names (<code>iCount</code>, <code>names$</code>, <code>V0</code>).</p><p>The GDB tab shows what GDB said, and its last line takes GDB commands directly, for anything the menus don't cover.</p><p>Ctrl+Break pauses a program that is running.  Watches are read again each time the program stops.</p><h2 id="dialog-boxes">Dialog boxes</h2><p>Tab and Shift+Tab move between the parts of a dialog.  Alt and the red letter of a label goes to the control it names; a plain letter does the same when the focus is not in a text field.  Space ticks a check box or picks a radio button.  Enter presses the default button, Esc cancels, F1 shows this page.</p><h3>Open</h3><p>Type a name, or a pattern such as <code>*.kbi</code> to list other files.  The list shows files first, then folders, then drives.  Enter on a folder goes into it, and <code>..</code> goes up.</p><h3>Find and Replace</h3><p>Case sensitive and Whole words only do what they say.  Backward searches towards the top of the file.  Change all replaces every match without asking.</p><h3>New project</h3><p>The name becomes the name of the folder, the project file and the program, so it can only have letters, digits and underscores.  The templates:</p><pre tabindex=0>Console program    <i class=k>PRINT</i>, <i class=k>INPUT</i> and a <i class=k>TRAP</i> around the main part
+Zuse plans         a <i class=k>PLAN</i>, <i class=k>W</i> loops and a <i class=c>ZUSE</i> block
+Active objects     a <i class=t>CActive</i> timer and the scheduler
+Zelle text UI      a menu and soft keys made with Zelle
+Empty              a project file and a blank source file</pre><h3>Project options</h3><p>Target is the name of the program.  Macros are separated by spaces, include folders by semicolons.  Arguments are passed to the program when it runs.</p><h3>Environment options</h3><p>The colours, the size of the Courier font and the editor settings.  Smooth Courier draws the font with ClearType, which is easier to read at large sizes.</p><h2 id="settings">Settings</h2><p>Settings are kept in plankton.ini, in the Plankton folder of your application data (%APPDATA%\Plankton).  If a file called plankton.ini is in the same folder as plankton.exe, Plankton uses that one instead, so a copy on a USB stick keeps its settings with it.</p><p>The ini file also remembers the open files, the recent files, bookmarks and breakpoints, and the size and place of the window.</p><p>There are three sets of colours, under Options:</p><pre tabindex=0>Plankton    blue edit window, light panels
+Classic     the sixteen colours of a text screen everywhere
+Daylight    black on white</pre><h2 id="what-is-installed-where">What is installed where</h2><pre tabindex=0>plankton.exe      the IDE
+bin\kbc.exe       the kalkülBASIC compiler
+bin\kbrun.exe     runs a program in a console and waits at the end
+tcc\              the Tiny C Compiler and its headers
+gdb\              GDB
+zelle\            the Zelle class library (.kbi files)
+templates\        the templates for new projects
+examples\         example programs
+docs\             this help, the kalkülBASIC manual and licences.txt</pre><p>Options, Directories shows the exact paths in use.</p><p>kbc can be used without Plankton from a command prompt:</p><pre tabindex=0>bin\kbc -cc tcc\tcc.exe -run examples\basics\hello.kb</pre><h2 id="zelle-class-library">Zelle class library</h2><p>Zelle is a small library of kalkülBASIC source files that comes with Plankton, in the zelle folder.  Plankton passes that folder to kbc with -i, so a program can include any part of it by name:</p><pre tabindex=0><i class=p>#INCLUDE</i> <i class=s>"zelle.kbi"</i>           <i class=r>' everything</i>
+<i class=p>#INCLUDE</i> <i class=s>"zstrlist.kbi"</i>        <i class=r>' or one part</i></pre><div class=table tabindex=0><table class=defs><tbody><tr><td><a href="#cstrlist">zstrlist.kbi</a></td><td>CStrList, a growable list of strings</td></tr>
+<tr><td><a href="#rtextfile">zfile.kbi</a></td><td>RTextFile, reading and writing lines</td></tr>
+<tr><td><a href="#tstopwatch-and-formatms">ztime.kbi</a></td><td>TStopwatch and FormatMs</td></tr>
+<tr><td><a href="#cperiodic">zperiodic.kbi</a></td><td>CPeriodic, a repeating timer</td></tr>
+<tr><td><a href="#menus-notes-and-soft-keys">zui.kbi</a></td><td>menus, notes, queries and soft keys</td></tr></tbody></table></div><p>The files are ordinary kalkülBASIC.  Open them in Plankton to see how they work, or copy one into a project and change it.</p><p>Panics raised by Zelle have the categories ZELLE-LIST, ZELLE-FILE and ZELLE-TIMER.</p><h2 id="cstrlist">CStrList</h2><p>A list of strings that grows as needed.  Entries are numbered from 0.</p><pre tabindex=0><i class=k>DIM</i> names <i class=k>AS</i> <i class=t>CStrList</i> = <i class=k>NEWL</i> <i class=t>CStrList</i>()
+names.SplitL(<i class=s>"Konrad,Ada,Grace"</i>, <i class=s>","</i>)
+names.Sort()
+<i class=k>PRINT</i> names.Join(<i class=s>" "</i>)            <i class=r>' Ada Grace Konrad</i>
+<i class=k>DELETE</i> names</pre><div class=table tabindex=0><table class=defs><tbody><tr><td>Count()</td><td>number of entries</td></tr>
+<tr><td>At(i)</td><td>entry i</td></tr>
+<tr><td>Put(i, text)</td><td>replace entry i</td></tr>
+<tr><td>AppendL(text)</td><td>add at the end</td></tr>
+<tr><td>InsertL(i, text)</td><td>insert before entry i (i = Count() appends)</td></tr>
+<tr><td>Delete(i)</td><td>remove entry i</td></tr>
+<tr><td>Reset()</td><td>remove everything</td></tr>
+<tr><td>Find(text)</td><td>index of the first equal entry, or KErrNotFound</td></tr>
+<tr><td>Sort()</td><td>sort in place (stable)</td></tr>
+<tr><td>Join(sep)</td><td>all entries as one string</td></tr>
+<tr><td>SplitL(text, sep)</td><td>append the pieces of text between seps</td></tr></tbody></table></div><p>An index outside the list panics with ZELLE-LIST 1 (ZELLE-LIST 2 for InsertL).  SplitL leaves with KErrArgument if sep is empty.</p><p>The list is stored in segments of KStrSegSize (16) strings, because fields cannot be resized with REDIM.  At, Put and AppendL walk the segments, so very long lists are slower to index than an array would be.</p><h2 id="rtextfile">RTextFile</h2><p>A text file read or written a line at a time.  RTextFile picks a free file number itself.</p><pre tabindex=0><i class=k>SUB</i> ShowL(aPath <i class=k>AS</i> <i class=t>STRING</i>)
+    <i class=k>DIM</i> f <i class=k>AS</i> <i class=t>RTextFile</i>
+    f.OpenL(aPath, <i class=e>EFileRead</i>)
+    <i class=k>PUSHL</i> f
+    <i class=k>DIM</i> line$
+    <i class=k>WHILE</i> f.ReadLineL(line$)
+        <i class=k>PRINT</i> f.Lines(); <i class=s>": "</i>; line$
+    <i class=k>WEND</i>
+    <i class=k>POPANDDESTROY</i>
+<i class=k>END</i> <i class=k>SUB</i></pre><div class=table tabindex=0><table class=defs><tbody><tr><td>OpenL(path, mode)</td><td>EFileRead, EFileWrite or EFileAppend</td></tr>
+<tr><td>ReadLineL(BYREF line)</td><td>FALSE at the end of the file</td></tr>
+<tr><td>WriteLineL(line)</td><td></td></tr>
+<tr><td>Lines()</td><td>lines read or written so far</td></tr>
+<tr><td>IsOpen()</td><td></td></tr>
+<tr><td>Close()</td><td></td></tr></tbody></table></div><p>OpenL leaves as OPEN TO READ, OPEN TO WRITE and OPEN TO APPEND do: with KErrNotFound if the file isn't there, KErrAlreadyExists if EFileWrite would overwrite a file, and KErrInUse if all 64 file numbers are taken.  Using a file that isn't open panics with ZELLE-FILE 2; opening one twice with ZELLE-FILE 1.</p><p>Push the file with PUSHL so that it is closed if anything leaves.</p><h2 id="tstopwatch-and-formatms">TStopwatch and FormatMs</h2><pre tabindex=0><i class=k>DIM</i> w <i class=k>AS</i> <i class=t>TStopwatch</i>
+w.Start()
+Work()
+w.Halt()
+<i class=k>PRINT</i> <i class=s>"took "</i>; FormatMs(w.ElapsedMs())</pre><div class=table tabindex=0><table class=defs><tbody><tr><td>Start()</td><td>start (or restart) timing</td></tr>
+<tr><td>Halt()</td><td>stop; ElapsedMs keeps its value</td></tr>
+<tr><td>ElapsedMs()</td><td>milliseconds since Start, up to Halt if halted</td></tr></tbody></table></div><p>FormatMs(ms) writes a time the way people read it:</p><pre tabindex=0><i class=n>850</i>       <i class=n>850</i> ms
+<i class=n>12400</i>     <i class=n>12.4</i> s
+<i class=n>754000</i>    <i class=n>12</i> min <i class=n>34</i> s</pre><p>TStopwatch uses TIMER(), so it measures in whole milliseconds.</p><h2 id="cperiodic">CPeriodic</h2><p>An active object that calls an observer at a fixed interval.  The observer is any C type that implements MTickObserver:</p><pre tabindex=0><i class=k>TYPE</i> <i class=t>CClock</i> <i class=k>EXTENDS</i> <i class=t>CBase</i> <i class=k>IMPLEMENTS</i> <i class=t>MTickObserver</i>
+    <i class=k>SUB</i> Tick(aCount <i class=k>AS</i> <i class=t>INTEGER</i>)
+        <i class=k>PRINT</i> <i class=c>TIME$</i>()
+        aCount = <i class=n>10</i> -&gt; <i class=c>SCHEDULER STOP</i>
+    <i class=k>END</i> <i class=k>SUB</i>
+<i class=k>END</i> <i class=k>TYPE</i>
+
+<i class=k>DIM</i> clock <i class=k>AS</i> <i class=t>CClock</i> = <i class=k>NEWL</i> <i class=t>CClock</i>()
+<i class=k>DIM</i> ticker <i class=k>AS</i> <i class=t>CPeriodic</i> = <i class=k>NEWL</i> <i class=t>CPeriodic</i>(clock)
+ticker.Start(<i class=n>1000</i>)
+<i class=c>SCHEDULER START</i>
+<i class=k>DELETE</i> ticker
+<i class=k>DELETE</i> clock</pre><div class=table tabindex=0><table class=defs><tbody><tr><td>NEWL CPeriodic(observer)</td><td></td></tr>
+<tr><td>Start(ms)</td><td>tick every ms milliseconds, counting from 1</td></tr>
+<tr><td>Stop()</td><td></td></tr>
+<tr><td>Count()</td><td>ticks so far</td></tr></tbody></table></div><p>The next tick is requested before Tick is called, so Tick may call Stop or Start.  If Tick leaves, the scheduler's usual rules apply: there is no RunError, so the program panics.  Delete the CPeriodic before the observer.</p><h2 id="menus-notes-and-soft-keys">Menus, notes and soft keys</h2><p>A simple screen layout for console programs: a title on the top row, soft keys on the bottom row and the view in between.  zui.kbi needs zstrlist.kbi.  Use SYNC ON first; the routines draw with TEXT and show the result with SYNC.</p><pre tabindex=0><i class=c>SYNC ON</i>
+<i class=k>DIM</i> menu <i class=k>AS</i> <i class=t>CMenu</i> = <i class=k>NEWL</i> <i class=t>CMenu</i>(<i class=s>"Notes"</i>)
+menu.AddL(<i class=s>"New note"</i>)
+menu.AddL(<i class=s>"List notes"</i>)
+menu.AddL(<i class=s>"Quit"</i>)
+<i class=k>DO</i>
+    <i class=k>SELECT</i> <i class=k>CASE</i> menu.RunL()
+    <i class=k>CASE</i> <i class=n>0</i>
+        <i class=k>DIM</i> t$ = Query(<i class=s>"New note"</i>, <i class=s>"Text:"</i>)
+        <i class=k>IF</i> <i class=c>LEN</i>(t$) <i class=k>THEN</i> Note(<i class=s>"Saved"</i>)
+    <i class=k>CASE</i> <i class=n>1</i>
+        Note(<i class=s>"No notes yet"</i>)
+    <i class=k>CASE</i> <i class=k>ELSE</i>
+        <i class=k>EXIT</i> <i class=k>DO</i>
+    <i class=k>END</i> <i class=k>SELECT</i>
+<i class=k>LOOP</i>
+<i class=k>DELETE</i> menu
+<i class=c>SYNC OFF</i></pre><h3>CMenu</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>NEWL CMenu(title)</td><td></td></tr>
+<tr><td>AddL(text)</td><td></td></tr>
+<tr><td>Count()</td><td></td></tr>
+<tr><td>RunL()</td><td>shows the menu; returns the index chosen, or -1 for Back.  Up and Down move, Enter selects, Esc goes back.  Leaves with KErrNotFound if the menu is empty.</td></tr></tbody></table></div><h3>Routines</h3><div class=table tabindex=0><table class=defs><tbody><tr><td>ReadKey()</td><td>waits for a key; arrows come back as EKeyUp, EKeyDown, EKeyLeft and EKeyRight, Enter as EKeyEnter, Esc as EKeyEscape</td></tr>
+<tr><td>DrawTitle(text)</td><td></td></tr>
+<tr><td>DrawSoftKeys(left, right)</td><td></td></tr>
+<tr><td>Note(text)</td><td>a message box; any key closes it</td></tr>
+<tr><td>Query(title, prompt)</td><td>one line of input; "" if Esc is pressed</td></tr></tbody></table></div><p>The colours are the constants KZelleTitleFg, KZelleTitleBg, KZelleSelFg and KZelleSelBg at the top of zui.kbi.</p>
+</main>
+</div>
+<footer class=keys>
+<p>kalkülBASIC and Plankton are written by vsv <span class=heart>♡</span></p>
+<p>Copyright © 2026 vanishingcrystals, <a href="https://github.com/vanishingcrystals/kalkulbasic/blob/main/LICENSE">MIT licence</a></p>
+<p>Source: <a href="https://github.com/vanishingcrystals/kalkulbasic">kalkülBASIC</a>, <a href="https://github.com/vanishingcrystals/plankton">Plankton</a></p>
+</footer>
+<script src=js/site.js defer></script>
+</body>
+</html>
