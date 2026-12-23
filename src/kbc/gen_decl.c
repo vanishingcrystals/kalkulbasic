@@ -222,6 +222,14 @@ void emit_release(Buf *b, const char *lhs, Type *t, int ind)
     }
 }
 
+/* releases a field and leaves it empty: a record that has been released may be
+   released again, when the call that was to fill it leaves instead */
+static void emit_drop(Buf *b, const char *lhs, Type *t)
+{
+    emit_release(b, lhs, t, 1);
+    if (t->k == TY_STR || t->k == TY_ARR || t->k == TY_OBJ) bprintf(b, "    %s = %s;\n", lhs, default_val(t));
+}
+
 /* ------------------------------------------------------------------ symbols */
 
 Sym *sym_new(int k, const char *name, Type *ty, const char *cname)
@@ -853,7 +861,7 @@ static void emit_tuple(Routine *r)
     for (i = 0; i < r->results.n; i++) emit_init_value(&G_classes, fmt("p->r%d", i), r->rtypes[i], NULL, 0, 1);
     bput(&G_classes, "}\n");
     bprintf(&G_classes, "static void kbrl_R_%s(void *vp)\n{\n    struct kbR_%s *p = (struct kbR_%s *)vp;\n    (void)p;\n", m, m, m);
-    for (i = 0; i < r->results.n; i++) emit_release(&G_classes, fmt("p->r%d", i), r->rtypes[i], 1);
+    for (i = 0; i < r->results.n; i++) emit_drop(&G_classes, fmt("p->r%d", i), r->rtypes[i]);
     bput(&G_classes, "}\n");
     bprintf(&G_protos, "static void kbi_R_%s(void *vp);\nstatic void kbrl_R_%s(void *vp);\n", m, m);
 }
@@ -933,7 +941,7 @@ static void emit_struct(Class *c)
         bprintf(&G_classes, "static void kbrl_%s(void *vp)\n{\n    struct kbT_%s *p = (struct kbT_%s *)vp;\n    (void)p;\n", m, m, m);
         for (i = 0; i < c->fields.n; i++) {
             Field *f = c->fields.v[i];
-            emit_release(&G_classes, fmt("p->f_%s", mangle(f->name)), f->ty, 1);
+            emit_drop(&G_classes, fmt("p->f_%s", mangle(f->name)), f->ty);
         }
         bput(&G_classes, "}\n");
         bprintf(&G_classes, "static const kb_etype kbe_%s = { sizeof(struct kbT_%s), 3, kbcp_%s, kbrl_%s, \"%s\", kbi_%s };\n",

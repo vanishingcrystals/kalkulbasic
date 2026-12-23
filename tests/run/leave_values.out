@@ -1,0 +1,14 @@
+0 box 0|in 0!|box 0|filled 0|in 0|0
+1 box 0|in 0!|box 0|filled 1|in 0!|1
+2 box 2|in 2!|box 2|box 3|in 2|2
+3 box 3|in 2!|box 2|filled 3|in 3|3
+4 box 3|in 2!|box 2|box 5||4
+5 box 5|in 2!|box 2|filled 5|in 5|5
+6 box 6|in 6!|box 6|filled 6|in 6|6
+7 box 6|in 6!|box 6|filled 7|in 6!|7
+8 box 8|in 8!|box 8|box 9|in 8|8
+9 box 9|in 8!|box 8|filled 9|in 9|9
+10 box 9|in 8!|box 8|box 11||10
+11 box 11|in 8!|box 8|filled 11|in 11|11
+leaves 48
+exit 0

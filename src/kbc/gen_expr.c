@@ -67,7 +67,8 @@ int is_zslot(const char *name)
 char *newtmp(Fn *f, Type *t)
 {
     char *nm = fmt("kbt%d", ++f->tmpn);
-    bprintf(&f->decl, "    %s %s;\n", cty(t), nm);
+    /* a record is released later on, also after a leave has come back to a TRAP here */
+    bprintf(&f->decl, "    %s%s %s;\n", cty(t), f->volat && (t->k == TY_REC || t->k == TY_TUPLE) ? " volatile" : "", nm);
     if (t->k == TY_REC || t->k == TY_TUPLE) {
         emit_init_value(&f->init, nm, t, NULL, 0, 1);
         emit_release(&f->epi, nm, t, 1);
@@ -446,8 +447,14 @@ static X call_result(Fn *f, char *call, Type *rt)
     case TY_REC: case TY_TUPLE: {
         X x;
         tmp = newtmp(f, rt);
-        emit_release(f->pre, tmp, rt, f->ind);
-        pre(f, "%s = %s;\n", tmp, call);
+        if (rt->k == TY_TUPLE || rt->cls->has_heap) {
+            /* the value of the last round goes only when the new one is there:
+               the call may leave */
+            pre(f, "{ %s kb_new = %s;\n", cty(rt), call);
+            emit_release(f->pre, tmp, rt, f->ind + 1);
+            pre(f, "  %s = kb_new; }\n", tmp);
+        } else
+            pre(f, "%s = %s;\n", tmp, call);
         x = mkx(tmp, rt);
         x.lv = 1;
         return x;

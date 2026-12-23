@@ -1,0 +1,89 @@
+' Leaves through nested TRAPs, recursion, objects and records of records
+
+TYPE TNode
+    name AS STRING
+    kid(2) AS INTEGER
+END TYPE
+TYPE TTree
+    n(6) AS TNode
+    top AS TNode
+    used AS INTEGER
+END TYPE
+TYPE CBag EXTENDS CBase
+    iWords(3) AS STRING
+    iTree AS TTree
+    SUB ConstructL(k AS INTEGER)
+        iWords(k MOD 4) = "w" + STR$(k)
+        iTree = TreeL(k)
+    END SUB
+    FUNCTION PickL(k AS INTEGER) AS TNode
+        IF k MOD 5 = 2 THEN LEAVE KErrNotFound
+        RETURN iTree.n(k MOD 7)
+    END FUNCTION
+END TYPE
+DIM SHARED gTree AS TTree, gCount AS INTEGER
+PLAN Two(V0 AS INTEGER) => (R0 AS INTEGER, R1 AS STRING)
+    V0 * 2 => R0
+    "p" + STR$(V0) => R1
+END PLAN
+FUNCTION NodeL(k AS INTEGER) AS TNode
+    DIM n AS TNode
+    n.name = "n" + STR$(k)
+    n.kid(k MOD 3) = k
+    IF k MOD 7 = 6 THEN LEAVE KErrGeneral
+    RETURN n
+END FUNCTION
+FUNCTION TreeL(k AS INTEGER) AS TTree
+    DIM t AS TTree, i AS INTEGER
+    FOR i = 0 TO 6
+        t.n(i) = NodeL(k + i * 7)
+        t.used = t.used + 1
+    NEXT
+    t.top = t.n(k MOD 7)
+    gTree = t
+    RETURN t
+END FUNCTION
+FUNCTION DeepL(k AS INTEGER, d AS INTEGER) AS TNode
+    DIM e AS INTEGER, n AS TNode, m AS TNode
+    IF d = 0 THEN RETURN NodeL(k)
+    TRAP e
+        n = DeepL(k + 1, d - 1)
+        m = DeepL(k + d, d - 1)
+        n.name = n.name + m.name
+    END TRAP
+    IF e <> 0 THEN
+        gCount = gCount + 1
+        n = NodeL(k * 3)
+    END IF
+    RETURN n
+END FUNCTION
+FUNCTION Safe(k AS INTEGER) AS STRING
+    DIM i AS INTEGER, e AS INTEGER, s AS STRING, t AS TTree, a(2) AS TNode
+    FOR i = k TO k + 4
+        TRAP e
+            a(i MOD 3) = NodeL(i)
+            t = TreeL(i)
+            a((i + 1) MOD 3) = DeepL(i, 3)
+            s = s + a(i MOD 3).name + t.n(3).name + NodeL(i + 2).name
+        END TRAP
+        s = s + LEFT$(STR$(e), 2) + a((i + 1) MOD 3).name
+    NEXT
+    RETURN s
+END FUNCTION
+DIM i AS INTEGER, s AS STRING, h AS INTEGER, j AS INTEGER, b AS CBag, e AS INTEGER, q AS INTEGER, w AS STRING, n AS TNode
+FOR i = 0 TO 300
+    s = Safe(i)
+    FOR j = 1 TO LEN(s)
+        h = (h * 31 + ASC(s, j)) MOD 1000003
+    NEXT
+    TRAP e
+        b = NEWL CBag(i)
+        n = b.PickL(i)
+        n = b.PickL(i + 1)
+        DELETE b
+    END TRAP
+    Two(i) => (q, w)
+    h = (h + q + LEN(w) + LEN(n.name) + ABS(e)) MOD 1000003
+    IF e = KErrNotFound THEN DELETE b
+NEXT
+PRINT h; " "; gCount; " "; gTree.top.name

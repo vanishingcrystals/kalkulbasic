@@ -1,0 +1,87 @@
+' Leaves out of every kind of call that makes a value, over and over: nothing
+' may be let go twice, and what was there before stays.
+
+TYPE TInner
+    s AS STRING
+    n(2) AS INTEGER
+END TYPE
+
+TYPE TBox
+    name AS STRING
+    v AS REAL
+    e(3) AS INTEGER
+    in0 AS TInner
+END TYPE
+
+TYPE CThing EXTENDS CBase
+    iName AS STRING
+    iBox AS TBox
+    SUB ConstructL(k AS INTEGER)
+        iName = "thing " + STR$(k)
+        IF k MOD 2 = 1 THEN LEAVE KErrGeneral
+        iBox = BoxL(k)
+    END SUB
+END TYPE
+
+FUNCTION BoxL(k AS INTEGER) AS TBox
+    DIM b AS TBox
+    b.name = "box " + STR$(k)
+    b.in0.s = "in " + STR$(k)
+    b.e(1) = k
+    IF k MOD 3 = 1 THEN LEAVE KErrNotFound
+    RETURN b
+END FUNCTION
+
+FUNCTION InnerL(b AS TBox, k AS INTEGER) AS TInner
+    b.in0.s = b.in0.s + "!"
+    IF k MOD 2 = 1 THEN LEAVE KErrArgument
+    RETURN b.in0
+END FUNCTION
+
+FUNCTION WordL(k AS INTEGER) AS STRING
+    DIM s AS STRING = "word " + STR$(k)
+    IF k MOD 2 = 1 THEN LEAVE KErrGeneral
+    RETURN s + "."
+END FUNCTION
+
+SUB FillL(BYREF b AS TBox, a() AS STRING, k AS INTEGER)
+    b.name = "filled " + STR$(k)
+    REDIM PRESERVE a(k)
+    a(k) = WordL(k)
+    b = BoxL(k + 1)
+END SUB
+
+DIM b AS TBox, c AS TBox, t AS TInner, s AS STRING, a() AS STRING, i AS INTEGER, e AS INTEGER, many(5) AS TBox, o AS CThing, leaves AS INTEGER
+
+FOR i = 0 TO 11
+    e = 0
+    TRAP e
+        b = BoxL(i)
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    TRAP e
+        t = InnerL(BoxL(i), i)
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    TRAP e
+        s = WordL(i) + BoxL(i).name + WordL(i + 1)
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    TRAP e
+        many(i MOD 6) = BoxL(i)
+        many((i + 1) MOD 6).in0 = InnerL(many(i MOD 6), i)
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    TRAP e
+        FillL c, a, i
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    TRAP e
+        o = NEWL CThing(i)
+        s = o.iBox.name
+        DELETE o
+    END TRAP
+    IF e <> 0 THEN leaves = leaves + 1
+    PRINT i; " "; b.name; "|"; t.s; "|"; s; "|"; c.name; "|"; many(i MOD 6).in0.s; "|"; UBOUND(a)
+NEXT
+PRINT "leaves "; leaves

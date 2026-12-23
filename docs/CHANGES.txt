@@ -1,6 +1,13 @@
 kalkulBASIC release notes
 =========================
 
+Version 0.1.4
+
+Fixes
+- a function that returns a record with strings or arrays and leaves, called
+  again and again in a loop with TRAP, freed the record of the round before
+  twice and the program crashed
+
 Version 0.1.3
 
 Fixes
